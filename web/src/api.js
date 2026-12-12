@@ -8,10 +8,11 @@ async function request(path, body) {
     },
   )
   const data = await res.json()
-  if (!res.ok) throw new Error(data.error)
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status })
   return data
 }
 
+export const enter = (value) => request('enter', { value })
 export const getState = () => request('state')
 export const login = (kind, value) => request('login', { kind, value })
 export const saveSecret = (kind, value) => request('secret', { kind, value })

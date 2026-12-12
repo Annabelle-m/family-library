@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import * as api from './api.js'
 import { Borrow, Return } from './Counter.jsx'
 import { Desk, Lock } from './Desk.jsx'
+import { Gate } from './Gate.jsx'
 import { BottomSlot, Title } from './ui.jsx'
 
 export default function App() {
@@ -9,14 +10,17 @@ export default function App() {
   const [screen, setScreen] = useState('home')
   const [error, setError] = useState('')
   const [bottom, setBottom] = useState(null)
+  const [closed, setClosed] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
       const next = await api.getState()
       setData(next)
+      setClosed(false)
       setError('')
       return next
-    } catch {
+    } catch (e) {
+      if (e.status === 401) return setClosed(true)
       setError('La bibliothèque est fermée. Appelle un grand !')
     }
   }, [])
@@ -30,6 +34,8 @@ export default function App() {
     setScreen('home')
     refresh()
   }
+
+  if (closed) return <Gate onOpen={refresh} />
 
   if (!data) {
     return (

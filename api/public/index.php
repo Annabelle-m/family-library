@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai', 'Bnf', 'Catalog'] as $class) {
+foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai', 'Bnf', 'Catalog', 'Gate'] as $class) {
     require __DIR__ . "/../src/$class.php";
 }
+
+date_default_timezone_set('Europe/Paris');
 
 const LOAN_DAYS = 14;
 // Seul code écrit accepté, impossible à changer dans le jeu
@@ -63,10 +65,42 @@ function isPhoto(mixed $photo): bool
     return is_string($photo) && preg_match('#^data:image/(jpeg|png);base64,#', $photo) && strlen($photo) <= 1_500_000;
 }
 
+/** Adresse d'une photo ; « v » change avec la photo, pour ne pas garder l'ancienne en mémoire. */
+function photoLink(string $kind, string $column, string $id): string
+{
+    return "IF($column IS NULL, NULL, CONCAT('/api/photo?kind=$kind&id=', $id, '&v=', LEFT(MD5($column), 8))) AS photo";
+}
+
+function sendPhoto(PDO $db, string $kind, int $id): never
+{
+    $table = $kind === 'readers' ? 'readers' : 'books';
+    $query = $db->prepare("SELECT photo FROM $table WHERE id = ?");
+    $query->execute([$id]);
+    if (!preg_match('#^data:(image/(?:jpeg|png));base64,(.*)$#s', (string) $query->fetchColumn(), $match)) {
+        respond(['error' => 'Pas de photo'], 404);
+    }
+    header("Content-Type: $match[1]");
+    header('Cache-Control: private, max-age=31536000');
+    echo base64_decode($match[2]);
+    exit;
+}
+
+/** Une adresse reçue à la place d'une photo veut dire « garde celle d'avant ». */
+function unchangedPhoto(PDO $db, string $table, int $id, mixed $photo): mixed
+{
+    if ($id <= 0 || !is_string($photo) || !str_starts_with($photo, '/api/photo?')) {
+        return $photo;
+    }
+    $query = $db->prepare("SELECT photo FROM $table WHERE id = ?");
+    $query->execute([$id]);
+
+    return $query->fetchColumn() ?: null;
+}
+
 function saveBook(PDO $db, array $input): void
 {
     $id = (int) ($input['id'] ?? 0);
-    $photo = $input['photo'] ?? null;
+    $photo = unchangedPhoto($db, 'books', $id, $input['photo'] ?? null);
     if ($photo !== null && !isPhoto($photo)) {
         respond(['error' => 'Photo trop grande'], 422);
     }
@@ -230,7 +264,7 @@ function saveReader(PDO $db, array $input): void
         }
     }
 
-    $photo = $input['photo'] ?? null;
+    $photo = unchangedPhoto($db, 'readers', $id, $input['photo'] ?? null);
     if ($photo !== null && !isPhoto($photo)) {
         respond(['error' => 'Photo trop grande'], 422);
     }
@@ -262,13 +296,23 @@ function remove(PDO $db, string $table, string $column, int $id): void
 try {
     $db = Database::connect();
     $method = $_SERVER['REQUEST_METHOD'];
-    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    // sur Vercel, la route arrive dans « route »
+    $path = isset($_GET['route']) ? '/api/' . $_GET['route'] : parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+    // tant que le mot de passe d'entrée n'est pas donné, rien d'autre ne répond
+    if ($path !== '/api/enter' && !Gate::isOpen()) {
+        respond(['error' => 'Mot de passe demandé'], 401);
+    }
+
+    if ($method === 'GET' && $path === '/api/photo') {
+        sendPhoto($db, (string) ($_GET['kind'] ?? ''), (int) ($_GET['id'] ?? 0));
+    }
 
     if ($method === 'GET' && $path === '/api/state') {
         respond([
-            'readers' => $db->query('SELECT id, name, avatar, color, code, photo FROM readers ORDER BY id')->fetchAll(),
+            'readers' => $db->query('SELECT id, name, avatar, color, code, ' . photoLink('readers', 'photo', 'id') . ' FROM readers ORDER BY id')->fetchAll(),
             'books' => $db->query(
-                'SELECT b.id, b.title, b.emoji, b.color, b.photo, b.isbn,
+                'SELECT b.id, b.title, b.emoji, b.color, ' . photoLink('books', 'b.photo', 'b.id') . ', b.isbn,
                         l.reader_id AS readerId, l.due_at AS dueAt
                  FROM books b
                  LEFT JOIN loans l ON l.book_id = b.id AND l.returned_at IS NULL
@@ -285,6 +329,11 @@ try {
     $id = (int) ($input['id'] ?? 0);
 
     switch ($path) {
+        case '/api/enter':
+            $status = Gate::enter($db, (string) ($input['value'] ?? ''));
+            $errors = [401 => "Ce n'est pas le mot de passe", 429 => 'Trop d’essais. Attends un quart d’heure.', 503 => 'Le mot de passe APP_PASSWORD n’est pas réglé'];
+            $status === 200 ? respond(['ok' => true]) : respond(['error' => $errors[$status]], $status);
+
         case '/api/login':
             $secret = $db->query('SELECT pictures FROM settings WHERE id = 1')->fetch();
             $ok = ($input['kind'] ?? '') === 'pictures'

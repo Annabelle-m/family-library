@@ -1,0 +1,8 @@
+.env
+.env.*
+db
+docs
+docker-compose.yml
+api/Dockerfile
+web/node_modules
+web/dist
