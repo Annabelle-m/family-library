@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Cover, Title, longDate } from './ui.jsx'
+import { Back, Cover, Title, longDate } from './ui.jsx'
 
 const person = (r) => (
   <>
@@ -34,7 +34,7 @@ function Keypad({ onDone }) {
 }
 
 // Photo → l'IA propose → on confirme. Sinon on touche la bonne image.
-function Identify({ kind, list, render, question, onFound }) {
+function Identify({ kind, list, render, question, onFound, onBack }) {
   const [typing, setTyping] = useState(false)
   const [guess, setGuess] = useState(null)
   const [looking, setLooking] = useState(false)
@@ -55,11 +55,15 @@ function Identify({ kind, list, render, question, onFound }) {
     }
   }
 
+  // une seule flèche : elle annule la dernière chose faite
+  const back = guess ? () => setGuess(null) : typing ? () => { setTyping(false); setMessage('') } : onBack
+
   if (looking) return <p className="emoji" role="status">👀 Je regarde…</p>
 
   if (guess) {
     return (
       <div className="ticket">
+        <Back onClick={back} />
         <h2>{question}</h2>
         {render(guess)}
         <div className="row">
@@ -72,6 +76,7 @@ function Identify({ kind, list, render, question, onFound }) {
 
   return (
     <>
+      {back && <Back onClick={back} />}
       <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
       {kind === 'reader' && !typing && (
         <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
@@ -139,7 +144,8 @@ export function Borrow({ data, refresh, onHome }) {
       )}
       {reader && !loan && (
         <Identify key="book" kind="book" list={data.books.filter((b) => b.readerId === null)} render={volume}
-          question="C’est ce livre ?" onFound={borrow} />
+          question="C’est ce livre ?" onFound={borrow}
+          onBack={() => { setReader(null); setError('') }} />
       )}
       {loan && (
         <div className="ticket">

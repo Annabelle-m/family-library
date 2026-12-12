@@ -27,3 +27,8 @@ export function Cover({ book }) {
     </span>
   )
 }
+
+// Revient à l'étape d'avant, à côté du bouton « Accueil »
+export function Back({ onClick }) {
+  return <button type="button" className="home back" onClick={onClick}>⬅️ Retour</button>
+}

@@ -55,7 +55,7 @@ export default function App() {
               <span className="emoji">➡️📚</span>Rendre
             </button>
           </div>
-          <button className="big-button purple" onClick={() => setScreen('lock')}>🔒 Mon bureau de libraire</button>
+          <button className="big-button purple" onClick={() => setScreen('lock')}>Mon bureau</button>
         </>
       )}
       {screen === 'borrow' && <Borrow data={data} refresh={refresh} onHome={home} />}

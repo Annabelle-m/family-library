@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Cover, Title, longDate } from './ui.jsx'
+import { Back, Cover, Title, longDate } from './ui.jsx'
 import { Barcode, newCode } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
@@ -14,6 +14,7 @@ function PictureChoice({ value, onChange }) {
   const chosen = [...value]
   return (
     <>
+      {chosen.length > 0 && <Back onClick={() => onChange(chosen.slice(0, -1).join(''))} />}
       <p className="slots" aria-label="Images choisies">
         {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
       </p>
@@ -109,6 +110,7 @@ function Form({ title, onSave, onDelete, onClose, ready, children }) {
 
   return (
     <form className="column panel" onSubmit={(e) => { e.preventDefault(); run(onSave) }}>
+      <Back onClick={onClose} />
       <h2>{title}</h2>
       {children}
       {error && <p className="error" role="alert">{error}</p>}
@@ -230,6 +232,7 @@ function ReaderView({ reader, books, onEdit, onClose }) {
 
   return (
     <div className="column panel">
+      <Back onClick={onClose} />
       <Card reader={reader} />
       {!reader.code && <p>Pas encore de code-barres : touche le crayon.</p>}
       {books.length === 0 && <p>📚 Aucun livre emprunté</p>}
@@ -241,7 +244,6 @@ function ReaderView({ reader, books, onEdit, onClose }) {
         <div className="row">
           <button className="round" onClick={onEdit} aria-label="Modifier">✏️</button>
           <button className="round" onClick={() => setAsking(true)} aria-label="Supprimer">🗑️</button>
-          <button className="small" onClick={onClose}>⬅️ Retour</button>
         </div>
       )}
     </div>
