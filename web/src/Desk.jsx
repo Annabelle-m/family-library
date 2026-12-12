@@ -7,7 +7,12 @@ import { Barcode, newCode } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
 const BOOK_EMOJIS = ['📘', '🐱', '🐉', '🌙', '🚀', '🌳', '🎂', '🦄', '🐠', '👑', '🦖', '⚽']
-const AVATARS = ['🐰', '🐻', '🦊', '🐢', '🐼', '🦁', '🐸', '🦄', '🐵', '🐧', '👧', '👦']
+const AVATARS = [
+  // la famille d'abord : mamie, papi, maman, papa, les enfants, bébé
+  '👵', '👴', '👩', '👨', '👧', '👦', '👶', '👸', '🤴', '🧚',
+  '🐰', '🐻', '🦊', '🐢', '🐼', '🦁', '🐸', '🦄', '🐵', '🐧',
+  '🐱', '🐶', '🐯', '🐨', '🐷', '🐮', '🐘', '🦒', '🦋', '🐬',
+]
 const COLORS = ['#e8604c', '#4a5fc1', '#3a9d5d', '#d9477a', '#2f8f83', '#e39b2d', '#8e6ad8', '#2b8fc4']
 const pick = (list, value) => COLORS[list.indexOf(value) % COLORS.length] ?? COLORS[0]
 
