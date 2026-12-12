@@ -93,36 +93,30 @@ function Confirm({ onYes, onNo }) {
   )
 }
 
-// Ajouter ou modifier, puis supprimer avec une confirmation
-function Form({ title, onSave, onDelete, onClose, ready, children }) {
-  const [asking, setAsking] = useState(false)
+// Ajouter ou modifier
+function Form({ title, onSave, onClose, ready, children }) {
   const [error, setError] = useState('')
 
-  const run = async (action) => {
+  const save = async (e) => {
+    e.preventDefault()
     try {
-      await action()
+      await onSave()
       onClose()
-    } catch (e) {
-      setError(e.message)
-      setAsking(false)
+    } catch (err) {
+      setError(err.message)
     }
   }
 
   return (
-    <form className="column panel" onSubmit={(e) => { e.preventDefault(); run(onSave) }}>
+    <form className="column panel" onSubmit={save}>
       <Back onClick={onClose} />
       <h2>{title}</h2>
       {children}
       {error && <p className="error" role="alert">{error}</p>}
-      {asking ? (
-        <Confirm onYes={() => run(onDelete)} onNo={() => setAsking(false)} />
-      ) : (
-        <div className="row">
-          <button className="small green" disabled={!ready}>✔ Enregistrer</button>
-          <button type="button" className="small" onClick={onClose}>Annuler</button>
-          {onDelete && <button type="button" className="small red" onClick={() => setAsking(true)}>🗑 Supprimer</button>}
-        </div>
-      )}
+      <div className="row">
+        <button className="small green" disabled={!ready}>✔ Enregistrer</button>
+        <button type="button" className="small" onClick={onClose}>Annuler</button>
+      </div>
     </form>
   )
 }
@@ -151,7 +145,6 @@ function BookForm({ book, onClose }) {
       title={book ? 'Modifier le livre' : 'Nouveau livre'}
       ready={form.title.trim()}
       onSave={() => api.saveBook({ ...form, color: pick(BOOK_EMOJIS, form.emoji) })}
-      onDelete={book && (() => api.deleteBook(book.id))}
       onClose={onClose}
     >
       <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
@@ -218,14 +211,14 @@ function Card({ reader }) {
   )
 }
 
-// La fiche d'une personne : sa carte et ses informations, rien d'autre
-function ReaderView({ reader, books, onEdit, onClose }) {
+// La fiche d'un livre ou d'une personne : l'image et les informations, rien d'autre
+function Sheet({ onDelete, onEdit, onClose, children }) {
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
 
   const remove = async () => {
     try {
-      await api.deleteReader(reader.id)
+      await onDelete()
       onClose()
     } catch (e) {
       setError(e.message)
@@ -236,19 +229,35 @@ function ReaderView({ reader, books, onEdit, onClose }) {
   return (
     <div className="column panel">
       <Back onClick={onClose} />
-      <Card reader={reader} />
-      {!reader.code && <p>Pas encore de code-barres : touche le crayon.</p>}
-      {books.length === 0 && <p>📚 Aucun livre emprunté</p>}
-      {books.map((b) => <p key={b.id}>📖 {b.title}, jusqu’au {longDate(b.dueAt)}</p>)}
+      {children}
       {error && <p className="error" role="alert">{error}</p>}
       {asking ? (
         <Confirm onYes={remove} onNo={() => setAsking(false)} />
       ) : (
-        <div className="row">
-          <button className="round" onClick={onEdit} aria-label="Modifier">✏️</button>
-          <button className="round" onClick={() => setAsking(true)} aria-label="Supprimer">🗑️</button>
-        </div>
+        <>
+          <div className="row">
+            <button className="round" onClick={onEdit} aria-label="Modifier">✏️</button>
+            <button className="round" onClick={() => setAsking(true)} aria-label="Supprimer">🗑️</button>
+          </div>
+          <button className="small" onClick={onClose}>⬅️ Retour</button>
+        </>
       )}
+    </div>
+  )
+}
+
+function Bravo({ onClose }) {
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Bravo">
+      {['🎉', '⭐', '🎈', '✨', '🌈', '🎊', '⭐', '🎈'].map((e, i) => (
+        <span key={i} className="confetti" style={{ left: `${6 + i * 12}%`, animationDelay: `${i * 0.2}s` }} aria-hidden="true">{e}</span>
+      ))}
+      <div className="popup">
+        <span className="emoji">🥳</span>
+        <h2>Bravo !</h2>
+        <p>Ton nouveau secret est enregistré 🤫</p>
+        <button type="button" className="big-button green" onClick={onClose}>👍 Super</button>
+      </div>
     </div>
   )
 }
@@ -258,6 +267,7 @@ function SecretForm() {
   const [first, setFirst] = useState('')
   const [value, setValue] = useState('')
   const [message, setMessage] = useState('')
+  const [done, setDone] = useState(false)
   const ready = [...value].length === 3
 
   const restart = () => {
@@ -279,7 +289,8 @@ function SecretForm() {
     }
     try {
       await api.saveSecret('pictures', value)
-      setMessage('Nouveau secret enregistré 🤫')
+      setMessage('')
+      setDone(true)
       restart()
     } catch (err) {
       setMessage(err.message)
@@ -293,6 +304,7 @@ function SecretForm() {
       <PictureChoice value={value} onChange={setValue} />
       <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
       {message && <p role="status">{message}</p>}
+      {done && <Bravo onClose={() => setDone(false)} />}
     </form>
   )
 }
@@ -301,8 +313,9 @@ export function Desk({ data, refresh }) {
   const [tab, setTab] = useState('books')
   const [editing, setEditing] = useState(null) // { item } pendant une saisie
 
-  const [viewing, setViewing] = useState(null) // la personne regardée
-  const seen = tab === 'readers' && data.readers.find((r) => r.id === viewing)
+  const [viewing, setViewing] = useState(null) // le livre ou la personne regardée
+  const list = tab === 'books' ? data.books : tab === 'readers' ? data.readers : []
+  const seen = list.find((item) => item.id === viewing)
 
   const close = () => {
     setEditing(null)
@@ -316,14 +329,31 @@ export function Desk({ data, refresh }) {
   }
 
   if (seen) {
+    const isBook = tab === 'books'
+    const who = isBook && data.readers.find((r) => r.id === seen.readerId)
+    const books = data.books.filter((b) => b.readerId === seen.id)
     return (
-      <ReaderView
-        key={seen.id}
-        reader={seen}
-        books={data.books.filter((b) => b.readerId === seen.id)}
+      <Sheet
+        key={`${tab}-${seen.id}`}
+        onDelete={() => (isBook ? api.deleteBook(seen.id) : api.deleteReader(seen.id))}
         onEdit={() => setEditing({ item: seen })}
         onClose={() => { setViewing(null); refresh() }}
-      />
+      >
+        {isBook ? (
+          <>
+            <span className="big-cover"><Cover book={seen} /></span>
+            <h2>{seen.title}</h2>
+            <p>{who ? `📖 Chez ${who.name}, jusqu’au ${longDate(seen.dueAt)}` : '✅ À la bibliothèque'}</p>
+          </>
+        ) : (
+          <>
+            <Card reader={seen} />
+            {!seen.code && <p>Pas encore de code-barres : touche le crayon.</p>}
+            {books.length === 0 && <p>📚 Aucun livre emprunté</p>}
+            {books.map((b) => <p key={b.id}>📖 {b.title}, jusqu’au {longDate(b.dueAt)}</p>)}
+          </>
+        )}
+      </Sheet>
     )
   }
 
@@ -341,7 +371,7 @@ export function Desk({ data, refresh }) {
           {data.books.map((b) => {
             const who = data.readers.find((r) => r.id === b.readerId)
             return (
-              <button key={b.id} className="item" onClick={() => setEditing({ item: b })}>
+              <button key={b.id} className="item" onClick={() => setViewing(b.id)}>
                 <Cover book={b} />
                 <strong>{b.title}</strong>
                 <small>{who ? `${who.avatar} ${who.name}, jusqu’au ${longDate(b.dueAt)}` : '✅ Ici'}</small>

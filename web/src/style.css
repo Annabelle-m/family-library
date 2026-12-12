@@ -118,3 +118,13 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 .barcode svg { width: 100%; height: 48px; fill: #000; background: #fff; }
 .round { display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; padding: 0; border-radius: 50%; background: #fff; font-size: 32px; box-shadow: 0 4px 0 #e3d2b4; }
 .face { width: 100%; max-width: 180px; height: 120px; object-fit: contain; }
+.big-cover .cover { width: 200px; height: 260px; font-size: 100px; }
+.overlay { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: #3b2a1a99; overflow: hidden; }
+.popup { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(420px, 100%); padding: 32px; background: #fff; border-radius: 32px; animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.popup p { margin: 0; }
+.popup .emoji { animation: wiggle 0.8s ease-in-out 3; }
+.confetti { position: absolute; top: -60px; font-size: 44px; animation: fall 2.4s linear infinite; }
+@keyframes pop { from { transform: scale(0.2); opacity: 0; } }
+@keyframes wiggle { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .popup, .popup .emoji, .confetti { animation: none; } .confetti { display: none; } }
