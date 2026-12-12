@@ -19,13 +19,16 @@ const pick = (list, value) => COLORS[list.indexOf(value) % COLORS.length] ?? COL
 // Efface la dernière image choisie
 const erase = (value) => [...value].slice(0, -1).join('')
 
-function PictureChoice({ value, onChange }) {
+function PictureChoice({ value, onChange, children }) {
   const chosen = [...value]
   return (
     <>
-      <p className="slots" aria-label="Images choisies">
-        {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
-      </p>
+      <div className="row">
+        <p className="slots" aria-label="Images choisies">
+          {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
+        </p>
+        {children}
+      </div>
       <div className="pictures">
         {PICTURES.map((p) => (
           <button type="button" key={p} onClick={() => onChange(chosen.length >= 3 ? p : value + p)}>{p}</button>
@@ -310,8 +313,10 @@ function SecretForm({ onHome }) {
       <Back onClick={back} />
       <h2>Changer mes 3 images</h2>
       <p><strong>{first ? '2. Encore une fois' : '1. Mes 3 nouvelles images'}</strong></p>
-      <PictureChoice value={value} onChange={setValue} />
-      <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
+      {/* le bouton est à côté des cases : visible sans faire défiler */}
+      <PictureChoice value={value} onChange={setValue}>
+        <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
+      </PictureChoice>
       {message && <p role="status">{message}</p>}
       {done && <Bravo onClose={() => setDone(false)} />}
     </form>
