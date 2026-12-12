@@ -174,3 +174,8 @@ main:has(.book-form) { gap: 10px; padding-top: 84px; padding-bottom: 10px; }
 .book-form:has(.webcam) .book-steps { grid-template-columns: 1fr; }
 .book-form:has(.webcam) .book-step:not(:has(.webcam)), .book-step:has(.webcam) > :not(.photo-row), .photo-row:has(.webcam) > :not(.webcam) { display: none; }
 .book-form:has(.webcam) > .small.green { display: none; }
+
+/* L'œil de la page d'entrée */
+.password-field { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 440px; }
+.password-field input { flex: 1; min-width: 0; }
+.password-field button { width: 68px; min-height: 60px; flex: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #e3d2b4; font-size: 30px; }
