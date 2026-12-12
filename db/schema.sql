@@ -12,7 +12,8 @@ CREATE TABLE readers (
   id     INT AUTO_INCREMENT PRIMARY KEY,  
   name   VARCHAR(50) NOT NULL,
   avatar VARCHAR(16) NOT NULL,
-  color  CHAR(7)     NOT NULL
+  color  CHAR(7)     NOT NULL,
+  code   VARCHAR(20) NULL UNIQUE          -- numéro du code-barres de la carte
 ) DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE loans (

@@ -110,30 +110,30 @@ function recognize(PDO $db, array $input): array
             return ['title' => mb_substr(trim((string) ($answer['title'] ?? '')), 0, 150)];
 
         case 'name':
+        case 'reader':
             $answer = Ai::ask(
-                "Un prénom est écrit sur ce papier, parfois par un enfant. Lis-le."
-                . $rule . '{"name": "le prénom"}',
+                "Sur cette photo il y a une carte de lecteur ou un papier avec un prénom, parfois écrit par un enfant. "
+                . "Lis le prénom, et les chiffres écrits sous le code-barres s'il y en a."
+                . $rule . '{"name": "le prénom", "code": "les chiffres ou vide"}',
                 $image
             );
             $name = mb_substr(trim((string) ($answer['name'] ?? '')), 0, 50);
+            $code = digits($answer['code'] ?? '');
 
-            return ['name' => mb_convert_case($name, MB_CASE_TITLE)];
+            // ajout d'une personne : on renvoie ce qui a été lu
+            if ($input['kind'] === 'name') {
+                return ['name' => mb_convert_case($name, MB_CASE_TITLE), 'code' => $code];
+            }
 
-        case 'reader':
-            $answer = Ai::ask(
-                "Un prénom est écrit sur cette photo, sur une carte ou un papier, parfois par un enfant. Lis-le."
-                . $rule . '{"name": "le prénom"}',
-                $image
-            );
-            // la comparaison se fait ici : l'IA ne reçoit pas la liste des gens
-            $read = simplify((string) ($answer['name'] ?? ''));
+            // emprunt : d'abord le code-barres, sinon le prénom. La liste des gens reste ici.
+            $id = $code !== '' ? readerByCode($db, $code) : null;
             foreach ($db->query('SELECT id, name FROM readers') as $row) {
-                if ($read !== '' && simplify($row['name']) === $read) {
-                    return ['id' => (int) $row['id']];
+                if ($id === null && $name !== '' && simplify($row['name']) === simplify($name)) {
+                    $id = (int) $row['id'];
                 }
             }
 
-            return ['id' => null];
+            return ['id' => $id];
 
         case 'book':
             $books = $db->query('SELECT id, title FROM books')->fetchAll();
@@ -152,14 +152,38 @@ function recognize(PDO $db, array $input): array
     }
 }
 
+/** Ne garde que les chiffres d'un code-barres. */
+function digits(mixed $value): string
+{
+    return substr(preg_replace('/\D/', '', (string) $value), 0, 20);
+}
+
+function readerByCode(PDO $db, string $code): ?int
+{
+    $query = $db->prepare('SELECT id FROM readers WHERE code = ?');
+    $query->execute([$code]);
+    $id = $query->fetchColumn();
+
+    return $id === false ? null : (int) $id;
+}
+
 function saveReader(PDO $db, array $input): void
 {
     $id = (int) ($input['id'] ?? 0);
-    $values = [field($input, 'name', 50), field($input, 'avatar', 16), color($input)];
+    $code = digits($input['code'] ?? '') ?: null;
+    if ($code !== null) {
+        $other = readerByCode($db, $code);
+        if ($other !== null && $other !== $id) {
+            respond(['error' => 'Cette carte est déjà à quelqu’un'], 409);
+        }
+    }
+
+    $values = [field($input, 'name', 50), field($input, 'avatar', 16), color($input), $code];
     if ($id > 0) {
-        $db->prepare('UPDATE readers SET name = ?, avatar = ?, color = ? WHERE id = ?')->execute([...$values, $id]);
+        $db->prepare('UPDATE readers SET name = ?, avatar = ?, color = ?, code = ? WHERE id = ?')
+           ->execute([...$values, $id]);
     } else {
-        $db->prepare('INSERT INTO readers (name, avatar, color) VALUES (?, ?, ?)')->execute($values);
+        $db->prepare('INSERT INTO readers (name, avatar, color, code) VALUES (?, ?, ?, ?)')->execute($values);
     }
 }
 
@@ -185,7 +209,7 @@ try {
 
     if ($method === 'GET' && $path === '/api/state') {
         respond([
-            'readers' => $db->query('SELECT id, name, avatar, color FROM readers ORDER BY id')->fetchAll(),
+            'readers' => $db->query('SELECT id, name, avatar, color, code FROM readers ORDER BY id')->fetchAll(),
             'books' => $db->query(
                 'SELECT b.id, b.title, b.emoji, b.color, b.photo,
                         l.reader_id AS readerId, l.due_at AS dueAt

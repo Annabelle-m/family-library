@@ -157,15 +157,17 @@ function BookForm({ book, onClose }) {
 function ReaderForm({ reader, onClose }) {
   const [name, setName] = useState(reader?.name ?? '')
   const [avatar, setAvatar] = useState(reader?.avatar ?? AVATARS[0])
+  const [code, setCode] = useState(reader?.code ?? '')
   const [message, setMessage] = useState('')
 
-  // photo d'un papier : l'IA lit le prénom, on peut le corriger
+  // photo de la carte ou d'un papier : l'IA lit, on peut corriger
   const readName = async (file) => {
     setMessage('👀 Je lis le prénom…')
     try {
-      const { name: read } = await api.recognize('name', await shrink(file, 1024))
+      const { name: read, code: barcode } = await api.recognize('name', await shrink(file, 1400))
       if (read) setName(read)
-      setMessage(read ? 'Est-ce le bon prénom ?' : 'Je n’arrive pas à lire. Écris le prénom !')
+      if (barcode) setCode(barcode)
+      setMessage(read ? 'Est-ce juste ?' : 'Je n’arrive pas à lire. Écris le prénom !')
     } catch (e) {
       setMessage(`${e.message}. Écris le prénom !`)
     }
@@ -175,14 +177,17 @@ function ReaderForm({ reader, onClose }) {
     <Form
       title={reader ? 'Modifier' : 'Nouvelle personne'}
       ready={name.trim()}
-      onSave={() => api.saveReader({ id: reader?.id, name, avatar, color: pick(AVATARS, avatar) })}
+      onSave={() => api.saveReader({ id: reader?.id, name, code, avatar, color: pick(AVATARS, avatar) })}
       onDelete={reader && (() => api.deleteReader(reader.id))}
       onClose={onClose}
     >
-      <PhotoButton label="Photo du prénom" onPhoto={readName} />
+      <PhotoButton label="Photo de la carte" onPhoto={readName} />
       {message && <p role="status">{message}</p>}
       <label>Son prénom
         <input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label>Le code-barres de sa carte
+        <input inputMode="numeric" maxLength={20} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
       </label>
       <Choices list={AVATARS} value={avatar} onChange={setAvatar} />
     </Form>
@@ -195,6 +200,7 @@ function Card({ reader }) {
     <div className="member-card" style={{ '--color': reader.color }}>
       <span className="emoji">{reader.avatar}</span>
       <strong>{reader.name}</strong>
+      {reader.code && <span>{reader.code}</span>}
     </div>
   )
 }

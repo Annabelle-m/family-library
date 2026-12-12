@@ -16,8 +16,26 @@ const volume = (b) => (
   </>
 )
 
+function Keypad({ onDone }) {
+  const [value, setValue] = useState('')
+  const add = (n) => setValue((v) => (v + n).slice(0, 20))
+
+  return (
+    <div className="keypad">
+      <output aria-label="Numéro écrit">{value || '…'}</output>
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+        <button key={n} onClick={() => add(n)}>{n}</button>
+      ))}
+      <button onClick={() => setValue((v) => v.slice(0, -1))} aria-label="Effacer">⌫</button>
+      <button onClick={() => add(0)}>0</button>
+      <button className="ok" disabled={!value} onClick={() => { onDone(value); setValue('') }} aria-label="Valider">✔</button>
+    </div>
+  )
+}
+
 // Photo → l'IA propose → on confirme. Sinon on touche la bonne image.
 function Identify({ kind, list, render, question, onFound }) {
+  const [typing, setTyping] = useState(false)
   const [guess, setGuess] = useState(null)
   const [looking, setLooking] = useState(false)
   const [message, setMessage] = useState('')
@@ -55,6 +73,18 @@ function Identify({ kind, list, render, question, onFound }) {
   return (
     <>
       <PhotoButton label="Prendre une photo" onPhoto={look} />
+      {kind === 'reader' && !typing && (
+        <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
+      )}
+      {typing && (
+        <Keypad
+          onDone={(code) => {
+            const found = list.find((item) => item.code === code)
+            setGuess(found ?? null)
+            setMessage(found ? '' : 'Je ne connais pas ce code. Recommence !')
+          }}
+        />
+      )}
       {message && <p className="error" role="alert">{message}</p>}
       {list.length > 0 && <p className="or">ou touche</p>}
       <div className="grid choices">
