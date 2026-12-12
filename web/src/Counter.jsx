@@ -108,10 +108,10 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
   )
 }
 
-function Steps({ current }) {
+function Steps({ current, labels = ['🙂 Qui ?', '📖 Quel livre ?', '✅ Fini'] }) {
   return (
     <ol className="steps">
-      {['🙂 Qui ?', '📖 Quel livre ?', '✅ Fini'].map((label, i) => (
+      {labels.map((label, i) => (
         <li key={label} className={i === current ? 'now' : i < current ? 'past' : ''}>{label}</li>
       ))}
     </ol>
@@ -166,11 +166,14 @@ export function Borrow({ data, refresh, onHome }) {
   )
 }
 
+// Pour rendre : d'abord la personne, puis on touche le livre qu'elle rapporte
 export function Return({ data, refresh, onHome }) {
+  const [reader, setReader] = useState(null)
   const [book, setBook] = useState(null)
   const [error, setError] = useState('')
   const busy = useRef(false)
   const borrowed = data.books.filter((b) => b.readerId !== null)
+  const mine = borrowed.filter((b) => b.readerId === reader?.id)
 
   const giveBack = async (found) => {
     if (busy.current) return
@@ -189,8 +192,31 @@ export function Return({ data, refresh, onHome }) {
 
   return (
     <>
-      <Title>{book ? 'Merci !' : 'Montre le livre'}</Title>
+      <Steps current={book ? 2 : reader ? 1 : 0} />
+      <Title>{book ? 'Merci !' : reader ? 'Touche ton livre' : 'Montre ta carte'}</Title>
       {error && <p className="error" role="alert">{error}</p>}
+      {reader && <p className="who" style={{ '--color': reader.color }}>{reader.avatar} {reader.name}</p>}
+
+      {!reader && borrowed.length === 0 && (
+        <>
+          <Back onClick={onHome} />
+          <p>Tous les livres sont rangés 🎉</p>
+        </>
+      )}
+      {!reader && borrowed.length > 0 && (
+        <Identify kind="reader" list={data.readers} render={person} question="C’est toi ?" onFound={setReader} onBack={onHome} />
+      )}
+      {reader && !book && (
+        <>
+          <Back onClick={() => { setReader(null); setError('') }} />
+          {mine.length === 0 && <p>Tu n’as pas de livre à rendre 🙂</p>}
+          <div className="grid choices">
+            {mine.map((b) => (
+              <button key={b.id} className="item" onClick={() => giveBack(b)}>{volume(b)}</button>
+            ))}
+          </div>
+        </>
+      )}
       {book && (
         <div className="ticket">
           <Back onClick={onHome} />
@@ -198,15 +224,6 @@ export function Return({ data, refresh, onHome }) {
           <span>est rentré à la bibliothèque 🎉</span>
           <button className="big-button green" onClick={onHome}>👍 Fini</button>
         </div>
-      )}
-      {!book && borrowed.length === 0 && (
-        <>
-          <Back onClick={onHome} />
-          <p>Tous les livres sont rangés 🎉</p>
-        </>
-      )}
-      {!book && borrowed.length > 0 && (
-        <Identify kind="book" list={borrowed} render={volume} question="C’est ce livre ?" onFound={giveBack} onBack={onHome} />
       )}
     </>
   )
