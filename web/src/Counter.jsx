@@ -84,14 +84,10 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
   return (
     <>
       <Back onClick={back} />
-      <div className="take">
-        <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
-        {kind === 'reader' && !typing && (
-          <button className="big-button blue type-code" onClick={() => setTyping(true)}>
-            <span className="emoji">⌨️</span>Écrire le code-barres
-          </button>
-        )}
-      </div>
+      <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
+      {kind === 'reader' && !typing && (
+        <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
+      )}
       {typing && (
         <Keypad
           onDone={(code) => {

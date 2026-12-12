@@ -26,7 +26,7 @@ function PictureChoice({ value, onChange }) {
       <p className="slots" aria-label="Images choisies">
         {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
       </p>
-      <div className="pictures secret">
+      <div className="pictures">
         {PICTURES.map((p) => (
           <button type="button" key={p} onClick={() => onChange(chosen.length >= 3 ? p : value + p)}>{p}</button>
         ))}
@@ -117,7 +117,7 @@ function Form({ title, onSave, onClose, ready, children }) {
   }
 
   return (
-    <form className="column panel form" onSubmit={save}>
+    <form className="column panel" onSubmit={save}>
       <Back onClick={onClose} />
       <h2>{title}</h2>
       {children}
@@ -306,7 +306,7 @@ function SecretForm({ onHome }) {
   }
 
   return (
-    <form className="column panel secret-form" onSubmit={submit}>
+    <form className="column panel" onSubmit={submit}>
       <Back onClick={back} />
       <h2>Changer mes 3 images</h2>
       <p><strong>{first ? '2. Encore une fois' : '1. Mes 3 nouvelles images'}</strong></p>
