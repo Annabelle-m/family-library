@@ -173,3 +173,4 @@ main:has(.webcam), main:has(.keypad) { padding-bottom: 16px; }
   .panel.form:not(:has(> .pictures)) { grid-template-columns: minmax(0, 480px); }
   .panel.form .photo { min-height: 110px; }
 }
+.grid.choices { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 240px)); justify-content: center; }
