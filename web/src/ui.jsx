@@ -1,3 +1,6 @@
+import { createContext, useContext } from 'react'
+import { createPortal } from 'react-dom'
+
 export const longDate = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -28,9 +31,18 @@ export function Cover({ book }) {
   )
 }
 
-// Revient à l'étape d'avant, à côté du bouton « Accueil »
+// Emplacement, en bas de page, du second bouton « Retour »
+export const BottomSlot = createContext(null)
+
+// Revient à l'étape d'avant : le même bouton en haut à gauche et en bas
 export function Back({ onClick }) {
-  return <button type="button" className="home back" onClick={onClick}>⬅️ Retour</button>
+  const bottom = useContext(BottomSlot)
+  return (
+    <>
+      <button type="button" className="home back" onClick={onClick}>⬅️ Retour</button>
+      {bottom && createPortal(<button type="button" className="small no-print" onClick={onClick}>⬅️ Retour</button>, bottom)}
+    </>
+  )
 }
 
 // La photo prise en ajoutant la personne, sinon son animal

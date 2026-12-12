@@ -11,11 +11,13 @@ const AVATARS = ['🐰', '🐻', '🦊', '🐢', '🐼', '🦁', '🐸', '🦄',
 const COLORS = ['#e8604c', '#4a5fc1', '#3a9d5d', '#d9477a', '#2f8f83', '#e39b2d', '#8e6ad8', '#2b8fc4']
 const pick = (list, value) => COLORS[list.indexOf(value) % COLORS.length] ?? COLORS[0]
 
+// Efface la dernière image choisie
+const erase = (value) => [...value].slice(0, -1).join('')
+
 function PictureChoice({ value, onChange }) {
   const chosen = [...value]
   return (
     <>
-      {chosen.length > 0 && <Back onClick={() => onChange(chosen.slice(0, -1).join(''))} />}
       <p className="slots" aria-label="Images choisies">
         {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
       </p>
@@ -28,7 +30,7 @@ function PictureChoice({ value, onChange }) {
   )
 }
 
-export function Lock({ onOpen }) {
+export function Lock({ onOpen, onHome }) {
   const [kind, setKind] = useState('pictures')
   const [pictures, setPictures] = useState('')
   const [word, setWord] = useState('')
@@ -47,6 +49,7 @@ export function Lock({ onOpen }) {
 
   return (
     <>
+      <Back onClick={kind === 'pictures' && pictures ? () => setPictures(erase(pictures)) : onHome} />
       <Title>Ton secret ?</Title>
       <div className="tabs">
         <button className={kind === 'pictures' ? 'on' : ''} onClick={() => setKind('pictures')}>🖼️ 3 images</button>
@@ -115,7 +118,6 @@ function Form({ title, onSave, onClose, ready, children }) {
       {children}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="small green" disabled={!ready}>✔ Enregistrer</button>
-      <button type="button" className="small" onClick={onClose}>⬅️ Retour</button>
     </form>
   )
 }
@@ -238,7 +240,6 @@ function Sheet({ onDelete, onEdit, onClose, children }) {
             <button className="round" onClick={onEdit} aria-label="Modifier">✏️</button>
             <button className="round" onClick={() => setAsking(true)} aria-label="Supprimer">🗑️</button>
           </div>
-          <button className="small" onClick={onClose}>⬅️ Retour</button>
         </>
       )}
     </div>
@@ -262,7 +263,7 @@ function Bravo({ onClose }) {
 }
 
 // Le nouveau secret se donne deux fois, pour être sûre de s'en souvenir
-function SecretForm() {
+function SecretForm({ onHome }) {
   const [first, setFirst] = useState('')
   const [value, setValue] = useState('')
   const [message, setMessage] = useState('')
@@ -273,6 +274,9 @@ function SecretForm() {
     setFirst('')
     setValue('')
   }
+
+  // annule la dernière image, puis la première étape, puis quitte le bureau
+  const back = value ? () => setValue(erase(value)) : first ? restart : onHome
 
   const submit = async (e) => {
     e.preventDefault()
@@ -298,6 +302,7 @@ function SecretForm() {
 
   return (
     <form className="column panel" onSubmit={submit}>
+      <Back onClick={back} />
       <h2>Changer mes 3 images</h2>
       <p><strong>{first ? '2. Encore une fois' : '1. Mes 3 nouvelles images'}</strong></p>
       <PictureChoice value={value} onChange={setValue} />
@@ -308,7 +313,7 @@ function SecretForm() {
   )
 }
 
-export function Desk({ data, refresh }) {
+export function Desk({ data, refresh, onHome }) {
   const [tab, setTab] = useState('books')
   const [editing, setEditing] = useState(null) // { item } pendant une saisie
 
@@ -366,6 +371,7 @@ export function Desk({ data, refresh }) {
 
   return (
     <>
+      {tab !== 'secret' && <Back onClick={onHome} />}
       <div className="tabs">
         {[['books', '📚 Mes livres'], ['readers', '🧑‍🤝‍🧑 Les gens'], ['cards', '🪪 Les cartes'], ['secret', '🤫 Mon secret']].map(([key, label]) => (
           <button key={key} className={tab === key ? 'on' : ''} onClick={() => setTab(key)}>{label}</button>
@@ -415,7 +421,7 @@ export function Desk({ data, refresh }) {
         </>
       )}
 
-      {tab === 'secret' && <SecretForm />}
+      {tab === 'secret' && <SecretForm onHome={onHome} />}
     </>
   )
 }

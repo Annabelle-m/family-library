@@ -58,7 +58,14 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
   // une seule flèche : elle annule la dernière chose faite
   const back = guess ? () => setGuess(null) : typing ? () => { setTyping(false); setMessage('') } : onBack
 
-  if (looking) return <p className="emoji" role="status">👀 Je regarde…</p>
+  if (looking) {
+    return (
+      <>
+        <Back onClick={onBack} />
+        <p className="emoji" role="status">👀 Je regarde…</p>
+      </>
+    )
+  }
 
   if (guess) {
     return (
@@ -76,7 +83,7 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
 
   return (
     <>
-      {back && <Back onClick={back} />}
+      <Back onClick={back} />
       <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
       {kind === 'reader' && !typing && (
         <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
@@ -140,7 +147,7 @@ export function Borrow({ data, refresh, onHome }) {
       {reader && <p className="who" style={{ '--color': reader.color }}>{reader.avatar} {reader.name}</p>}
 
       {!reader && (
-        <Identify key="reader" kind="reader" list={data.readers} render={person} question="C’est toi ?" onFound={setReader} />
+        <Identify key="reader" kind="reader" list={data.readers} render={person} question="C’est toi ?" onFound={setReader} onBack={onHome} />
       )}
       {reader && !loan && (
         <Identify key="book" kind="book" list={data.books.filter((b) => b.readerId === null)} render={volume}
@@ -149,6 +156,7 @@ export function Borrow({ data, refresh, onHome }) {
       )}
       {loan && (
         <div className="ticket">
+          <Back onClick={onHome} />
           {volume(loan.book)}
           <span className="stamp">À rendre {longDate(loan.dueAt)}</span>
           <button className="big-button green" onClick={onHome}>👍 Fini</button>
@@ -185,14 +193,20 @@ export function Return({ data, refresh, onHome }) {
       {error && <p className="error" role="alert">{error}</p>}
       {book && (
         <div className="ticket">
+          <Back onClick={onHome} />
           {volume(book)}
           <span>est rentré à la bibliothèque 🎉</span>
           <button className="big-button green" onClick={onHome}>👍 Fini</button>
         </div>
       )}
-      {!book && borrowed.length === 0 && <p>Tous les livres sont rangés 🎉</p>}
+      {!book && borrowed.length === 0 && (
+        <>
+          <Back onClick={onHome} />
+          <p>Tous les livres sont rangés 🎉</p>
+        </>
+      )}
       {!book && borrowed.length > 0 && (
-        <Identify kind="book" list={borrowed} render={volume} question="C’est ce livre ?" onFound={giveBack} />
+        <Identify kind="book" list={borrowed} render={volume} question="C’est ce livre ?" onFound={giveBack} onBack={onHome} />
       )}
     </>
   )
