@@ -71,14 +71,20 @@ function Webcam({ shape, onPhoto, onClose, onFail }) {
   return (
     <div className="webcam">
       <p>{shape === 'card' ? 'Mets la carte ici' : 'Mets le livre ici'}</p>
-      <div className="viewfinder">
-        <video ref={video} autoPlay muted playsInline />
-        <Shape shape={shape} className="guide" />
+      {/* un bouton de chaque côté : sous les pouces quand on tient la tablette */}
+      <div className="shoot">
+        <button type="button" className="big-button yellow clic" onClick={take}>
+          <span className="emoji">📸</span>Clic !
+        </button>
+        <div className="viewfinder">
+          <video ref={video} autoPlay muted playsInline />
+          <Shape shape={shape} className="guide" />
+        </div>
+        <button type="button" className="big-button yellow clic" onClick={take}>
+          <span className="emoji">📸</span>Clic !
+        </button>
       </div>
-      <div className="row">
-        <button type="button" className="big-button yellow" onClick={take}>📸 Clic !</button>
-        <button type="button" className="small" onClick={onClose}>Annuler</button>
-      </div>
+      <button type="button" className="small" onClick={onClose}>Annuler</button>
     </div>
   )
 }

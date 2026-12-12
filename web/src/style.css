@@ -104,8 +104,10 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
   .member-card { print-color-adjust: exact; }
 }
 .ticket .row .big-button { min-width: 160px; }
-.webcam { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.viewfinder { position: relative; width: min(480px, 90vw); }
+.webcam { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.shoot { display: grid; grid-template-columns: auto minmax(0, 480px) auto; justify-content: center; align-items: center; gap: 16px; width: 100%; }
+.big-button.clic { min-width: 130px; min-height: 160px; padding: 12px; }
+.viewfinder { position: relative; width: 100%; }
 .viewfinder video { display: block; width: 100%; min-height: 240px; border-radius: 24px; background: #000; }
 .guide, .shape-icon { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .guide { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 0 3px #000); pointer-events: none; }
