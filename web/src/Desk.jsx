@@ -104,7 +104,7 @@ function Confirm({ onYes, onNo }) {
 }
 
 // Ajouter ou modifier
-function Form({ title, onSave, onClose, ready, children }) {
+function Form({ title, onSave, onClose, ready, className = '', children }) {
   const [error, setError] = useState('')
 
   const save = async (e) => {
@@ -118,7 +118,7 @@ function Form({ title, onSave, onClose, ready, children }) {
   }
 
   return (
-    <form className="column panel" onSubmit={save}>
+    <form className={`column panel ${className}`} onSubmit={save}>
       <Back onClick={onClose} />
       <h2>{title}</h2>
       {children}
@@ -206,6 +206,7 @@ function BookForm({ book, onClose, onAdded }) {
   return (
     <Form
       title={book ? 'Modifier le livre' : 'Nouveau livre'}
+      className="book-form"
       ready={form.title.trim()}
       onSave={async () => {
         await api.saveBook({ ...form, color: pick(BOOK_EMOJIS, form.emoji) })
@@ -214,18 +215,29 @@ function BookForm({ book, onClose, onAdded }) {
       onClose={onClose}
     >
       {busy && <Reading />}
-      <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
-      {message && <p role="status">{message}</p>}
-      {form.photo && <Cover book={form} />}
-      <PhotoButton shape="barcode" label="Photo du code-barres" onPhoto={readBarcode} />
-      <label>Le code-barres du livre
-        <input inputMode="numeric" value={spaced(form.isbn ?? '')} onChange={(e) => set({ isbn: onlyDigits(e.target.value, 13) })} />
-      </label>
-      <button type="button" className="small" disabled={(form.isbn ?? '').length < 10} onClick={() => search(form.isbn)}>🔎 Chercher le titre</button>
-      <label>Le titre
-        <input maxLength={150} value={form.title} onChange={(e) => set({ title: e.target.value })} />
-      </label>
-      {!form.photo && <Choices list={BOOK_EMOJIS} value={form.emoji} onChange={(emoji) => set({ emoji })} />}
+      {/* à gauche les photos, à droite ce qui a été trouvé */}
+      <div className="book-steps">
+        <section className="book-step">
+          <h3>1. Prends une photo</h3>
+          <div className="photo-row">
+            <PhotoButton shape="book" label="Couverture" onPhoto={addPhoto} />
+            <PhotoButton shape="barcode" label="Code-barres" onPhoto={readBarcode} />
+          </div>
+          {form.photo ? <Cover book={form} /> : <p className="cover-slot">La couverture s’affichera ici</p>}
+        </section>
+        <section className="book-step">
+          <h3>2. Vérifie</h3>
+          {message && <p role="status">{message}</p>}
+          <label>Le titre
+            <input maxLength={150} value={form.title} onChange={(e) => set({ title: e.target.value })} />
+          </label>
+          <label>Le code-barres du livre
+            <input inputMode="numeric" value={spaced(form.isbn ?? '')} onChange={(e) => set({ isbn: onlyDigits(e.target.value, 13) })} />
+          </label>
+          <button type="button" className="small" disabled={(form.isbn ?? '').length < 10} onClick={() => search(form.isbn)}>🔎 Chercher le titre</button>
+          {!form.photo && <Choices list={BOOK_EMOJIS} value={form.emoji} onChange={(emoji) => set({ emoji })} />}
+        </section>
+      </div>
     </Form>
   )
 }

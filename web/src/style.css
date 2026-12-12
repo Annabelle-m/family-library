@@ -155,3 +155,22 @@ main:has(.secret-form) { gap: 8px; padding-top: 80px; padding-bottom: 8px; }
 .dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes hop { 40% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .popup .emoji.thinking, .dots i { animation: none; } }
+
+/* Ajouter un livre : les photos à gauche, la vérification à droite */
+main:has(.book-form) { gap: 10px; padding-top: 84px; padding-bottom: 10px; }
+.panel.book-form { width: min(980px, 100%); padding: 16px; gap: 12px; }
+.book-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 14px; width: 100%; align-items: stretch; }
+.book-step { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: #fff6e6; border-radius: 22px; }
+.book-step h3, .book-step p { margin: 0; }
+.book-step input { max-width: none; }
+.photo-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; }
+.photo-row .photo { flex: 1; width: auto; min-width: 150px; min-height: 160px; padding: 12px; font-size: 24px; }
+.cover-slot { display: flex; align-items: center; justify-content: center; width: min(260px, 100%); aspect-ratio: 1; padding: 20px; border: 4px dashed #c9ad7d; border-radius: 16px; opacity: 0.7; }
+.book-form .cover:has(img) { width: min(260px, 100%); }
+.book-form .pictures { gap: 8px; }
+.book-form .pictures button { width: 62px; height: 62px; font-size: 34px; }
+.book-form > .small.green { min-width: 320px; }
+/* pendant la photo, on ne voit que l'appareil */
+.book-form:has(.webcam) .book-steps { grid-template-columns: 1fr; }
+.book-form:has(.webcam) .book-step:not(:has(.webcam)), .book-step:has(.webcam) > :not(.photo-row), .photo-row:has(.webcam) > :not(.webcam) { display: none; }
+.book-form:has(.webcam) > .small.green { display: none; }
