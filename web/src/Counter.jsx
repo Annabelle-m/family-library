@@ -1,14 +1,75 @@
 import { useRef, useState } from 'react'
 import * as api from './api.js'
-import { CodeInput } from './Scan.jsx'
+import { PhotoButton, shrink } from './Photo.jsx'
 import { Cover, Title, longDate } from './ui.jsx'
 
-const CARD = 'CARTE-'
+const person = (r) => (
+  <>
+    <span className="emoji">{r.avatar}</span>
+    <strong>{r.name}</strong>
+  </>
+)
+const volume = (b) => (
+  <>
+    <Cover book={b} />
+    <strong>{b.title}</strong>
+  </>
+)
+
+// Photo → l'IA propose → on confirme. Sinon on touche la bonne image.
+function Identify({ kind, list, render, question, onFound }) {
+  const [guess, setGuess] = useState(null)
+  const [looking, setLooking] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const look = async (file) => {
+    setLooking(true)
+    setMessage('')
+    try {
+      const { id } = await api.recognize(kind, await shrink(file, 1024))
+      const found = list.find((item) => item.id === id)
+      setGuess(found ?? null)
+      if (!found) setMessage('Je n’ai pas reconnu. Recommence, ou touche la bonne image.')
+    } catch (e) {
+      setMessage(`${e.message}. Touche la bonne image.`)
+    } finally {
+      setLooking(false)
+    }
+  }
+
+  if (looking) return <p className="emoji" role="status">👀 Je regarde…</p>
+
+  if (guess) {
+    return (
+      <div className="ticket">
+        <h2>{question}</h2>
+        {render(guess)}
+        <div className="row">
+          <button className="big-button green" onClick={() => onFound(guess)}>✔ Oui</button>
+          <button className="big-button red" onClick={() => setGuess(null)}>✖ Non</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <PhotoButton label="Prendre une photo" onPhoto={look} />
+      {message && <p className="error" role="alert">{message}</p>}
+      {list.length > 0 && <p className="or">ou touche</p>}
+      <div className="grid choices">
+        {list.map((item) => (
+          <button key={item.id} className="item" onClick={() => onFound(item)}>{render(item)}</button>
+        ))}
+      </div>
+    </>
+  )
+}
 
 function Steps({ current }) {
   return (
     <ol className="steps">
-      {['🪪 La carte', '📖 Le livre', '✅ Fini'].map((label, i) => (
+      {['🙂 Qui ?', '📖 Quel livre ?', '✅ Fini'].map((label, i) => (
         <li key={label} className={i === current ? 'now' : i < current ? 'past' : ''}>{label}</li>
       ))}
     </ol>
@@ -21,20 +82,13 @@ export function Borrow({ data, refresh, onHome }) {
   const [error, setError] = useState('')
   const busy = useRef(false)
 
-  const readCard = (code) => {
-    const found = data.readers.find((r) => String(r.id) === code.replace(CARD, ''))
-    setReader(found ?? null)
-    setError(found ? '' : 'Je ne connais pas cette carte')
-  }
-
-  const readBook = async (code) => {
-    if (code.startsWith(CARD)) return setError('Ça, c’est une carte. Montre un livre !')
+  const borrow = async (book) => {
     if (busy.current) return
     busy.current = true
     try {
-      const { bookId, dueAt } = await api.lend(code, reader.id)
-      const next = await refresh()
-      setLoan({ book: next.books.find((b) => b.id === bookId), dueAt })
+      const { dueAt } = await api.lend(book.id, reader.id)
+      await refresh()
+      setLoan({ book, dueAt })
       setError('')
     } catch (e) {
       setError(e.message)
@@ -46,20 +100,20 @@ export function Borrow({ data, refresh, onHome }) {
   return (
     <>
       <Steps current={loan ? 2 : reader ? 1 : 0} />
-      {!reader && <Title>Montre ta carte</Title>}
-      {reader && !loan && <Title>Montre le livre</Title>}
-      {loan && <Title>Bonne lecture !</Title>}
+      <Title>{loan ? 'Bonne lecture !' : reader ? 'Montre le livre' : 'Montre ta carte'}</Title>
       {error && <p className="error" role="alert">{error}</p>}
+      {reader && <p className="who" style={{ '--color': reader.color }}>{reader.avatar} {reader.name}</p>}
 
-      {reader && (
-        <p className="who" style={{ '--color': reader.color }}>{reader.avatar} {reader.name}</p>
+      {!reader && (
+        <Identify key="reader" kind="reader" list={data.readers} render={person} question="C’est toi ?" onFound={setReader} />
       )}
-      {!reader && <CodeInput key="card" onCode={readCard} />}
-      {reader && !loan && <CodeInput key="book" onCode={readBook} />}
+      {reader && !loan && (
+        <Identify key="book" kind="book" list={data.books.filter((b) => b.readerId === null)} render={volume}
+          question="C’est ce livre ?" onFound={borrow} />
+      )}
       {loan && (
         <div className="ticket">
-          <Cover book={loan.book} />
-          <strong>{loan.book.title}</strong>
+          {volume(loan.book)}
           <span className="stamp">À rendre {longDate(loan.dueAt)}</span>
           <button className="big-button green" onClick={onHome}>👍 Fini</button>
         </div>
@@ -68,18 +122,19 @@ export function Borrow({ data, refresh, onHome }) {
   )
 }
 
-export function Return({ refresh, onHome }) {
+export function Return({ data, refresh, onHome }) {
   const [book, setBook] = useState(null)
   const [error, setError] = useState('')
   const busy = useRef(false)
+  const borrowed = data.books.filter((b) => b.readerId !== null)
 
-  const readBook = async (code) => {
+  const giveBack = async (found) => {
     if (busy.current) return
     busy.current = true
     try {
-      const { bookId } = await api.giveBack(code)
-      const next = await refresh()
-      setBook(next.books.find((b) => b.id === bookId))
+      await api.giveBack(found.id)
+      await refresh()
+      setBook(found)
       setError('')
     } catch (e) {
       setError(e.message)
@@ -92,15 +147,16 @@ export function Return({ refresh, onHome }) {
     <>
       <Title>{book ? 'Merci !' : 'Montre le livre'}</Title>
       {error && <p className="error" role="alert">{error}</p>}
-      {book ? (
+      {book && (
         <div className="ticket">
-          <Cover book={book} />
-          <strong>{book.title}</strong>
+          {volume(book)}
           <span>est rentré à la bibliothèque 🎉</span>
           <button className="big-button green" onClick={onHome}>👍 Fini</button>
         </div>
-      ) : (
-        <CodeInput onCode={readBook} />
+      )}
+      {!book && borrowed.length === 0 && <p>Tous les livres sont rangés 🎉</p>}
+      {!book && borrowed.length > 0 && (
+        <Identify kind="book" list={borrowed} render={volume} question="C’est ce livre ?" onFound={giveBack} />
       )}
     </>
   )

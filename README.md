@@ -18,16 +18,16 @@ The goal of this project is to help children manage their personal library in a 
 
 ## Lancer le jeu
 
-Il faut Docker.
+Il faut Docker et un compte Cloudflare gratuit (pour l'IA).
 
-```
-docker compose up --build
-```
+1. Sur dash.cloudflare.com, ouvrir « Workers AI », puis « Use REST API » : créer un jeton et noter l'identifiant de compte.
+2. Copier `.env.example` en `.env` et y coller les deux valeurs.
+3. Lancer : `docker compose up --build`
 
-- Sur l'ordinateur : https://localhost:5173
-- Sur la tablette (même wifi) : https://ADRESSE-IP-DE-L-ORDINATEUR:5173
+- Sur l'ordinateur : http://localhost:5173
+- Sur la tablette (même wifi) : http://ADRESSE-IP-DE-L-ORDINATEUR:5173
 
-Le certificat est fait maison : le navigateur affiche un avertissement, il faut choisir « continuer ». Le https permet d'utiliser la caméra pour scanner.
+Sans clé, le jeu marche quand même : on touche les images au lieu de prendre une photo.
 
 Secret de départ : les images 🐱 ⭐ 🌈 (dans cet ordre) ou le mot `livre`. À changer dans « Mon bureau ».
 
@@ -35,18 +35,21 @@ Après une mise à jour des tables : `docker compose down -v` (efface toutes les
 
 C'est un jeu : le secret ne protège que l'écran, à utiliser seulement sur le wifi de la maison.
 
+## L'IA
+
+Les photos prises pour être reconnues sont envoyées à Cloudflare Workers AI. Pour reconnaître un livre, les titres de la bibliothèque sont envoyés aussi. Cadrer seulement la carte ou le livre, pas les visages.
+
 ## Comment jouer
 
-- **Emprunter** : la carte, puis le livre (scan ou numéro).
-- **Rendre** : le livre.
-- **Mon bureau** : ajouter, modifier, supprimer les livres et les gens, imprimer les cartes.
+- **Emprunter** : photo de la carte (ou du prénom écrit), puis photo du livre.
+- **Rendre** : photo du livre.
+- **Mon bureau** : ajouter un livre en photographiant sa couverture, gérer les gens, imprimer les cartes.
 
 ## Roadmap
 
 - [x] Base MySQL, API PHP, écrans React
-- [x] Emprunter et rendre avec scan
 - [x] Espace libraire (livres, personnes, cartes)
-- [ ] Trouver le titre tout seul à partir du code-barres
+- [x] Reconnaissance par photo
 - [ ] Statistiques
 - [ ] Progressive Web App (PWA)
 

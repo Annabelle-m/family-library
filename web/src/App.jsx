@@ -59,7 +59,7 @@ export default function App() {
         </>
       )}
       {screen === 'borrow' && <Borrow data={data} refresh={refresh} onHome={home} />}
-      {screen === 'return' && <Return refresh={refresh} onHome={home} />}
+      {screen === 'return' && <Return data={data} refresh={refresh} onHome={home} />}
       {screen === 'lock' && <Lock onOpen={() => setScreen('desk')} />}
       {screen === 'desk' && <Desk data={data} refresh={refresh} />}
     </main>

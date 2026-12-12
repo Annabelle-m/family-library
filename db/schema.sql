@@ -2,7 +2,6 @@ SET NAMES utf8mb4;
 
 CREATE TABLE books (
   id    INT AUTO_INCREMENT PRIMARY KEY,
-  code  VARCHAR(20)  NOT NULL UNIQUE,   -- code-barres (ISBN) ou petit numéro
   title VARCHAR(150) NOT NULL,
   emoji VARCHAR(16)  NOT NULL,
   color CHAR(7)      NOT NULL,
@@ -10,7 +9,7 @@ CREATE TABLE books (
 ) DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE readers (
-  id     INT AUTO_INCREMENT PRIMARY KEY,  -- le numéro écrit sur la carte
+  id     INT AUTO_INCREMENT PRIMARY KEY,  
   name   VARCHAR(50) NOT NULL,
   avatar VARCHAR(16) NOT NULL,
   color  CHAR(7)     NOT NULL

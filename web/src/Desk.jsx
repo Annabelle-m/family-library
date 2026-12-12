@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
+import { useState } from 'react'
 import * as api from './api.js'
-import { Scanner, shrink } from './Scan.jsx'
+import { PhotoButton, shrink } from './Photo.jsx'
 import { Cover, Title, longDate } from './ui.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
@@ -118,41 +117,39 @@ function Form({ title, onSave, onDelete, onClose, ready, children }) {
 }
 
 function BookForm({ book, onClose }) {
-  const [form, setForm] = useState(book ?? { code: '', title: '', emoji: '📘', photo: null })
+  const [form, setForm] = useState(book ?? { title: '', emoji: '📘', photo: null })
+  const [message, setMessage] = useState('')
   const set = (changes) => setForm((f) => ({ ...f, ...changes }))
 
-  const addPhoto = async (event) => {
-    const file = event.target.files[0]
-    if (file) set({ photo: (await shrink(file, 500)).toDataURL('image/jpeg', 0.8) })
+  // la photo devient la couverture, et l'IA propose le titre
+  const addPhoto = async (file) => {
+    setMessage('👀 Je lis le titre…')
+    try {
+      const small = await shrink(file, 500)
+      set({ photo: small })
+      const { title } = await api.recognize('cover', await shrink(file, 1024))
+      if (title) set({ title })
+      setMessage(title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !')
+    } catch (e) {
+      setMessage(`${e.message}. Écris le titre !`)
+    }
   }
 
   return (
     <Form
       title={book ? 'Modifier le livre' : 'Nouveau livre'}
-      ready={form.code.trim() && form.title.trim()}
+      ready={form.title.trim()}
       onSave={() => api.saveBook({ ...form, color: pick(BOOK_EMOJIS, form.emoji) })}
       onDelete={book && (() => api.deleteBook(book.id))}
       onClose={onClose}
     >
-      <Scanner onCode={(code) => set({ code: code.slice(0, 20) })} />
-      <label>Le code du livre
-        <input inputMode="numeric" maxLength={20} value={form.code} onChange={(e) => set({ code: e.target.value })} />
-      </label>
+      <PhotoButton label="Photo de la couverture" onPhoto={addPhoto} />
+      {message && <p role="status">{message}</p>}
+      {form.photo && <Cover book={form} />}
       <label>Le titre
         <input maxLength={150} value={form.title} onChange={(e) => set({ title: e.target.value })} />
       </label>
-      <label className="small">
-        📸 Photo de la couverture
-        <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
-      </label>
-      {form.photo ? (
-        <div className="row">
-          <Cover book={form} />
-          <button type="button" className="small" onClick={() => set({ photo: null })}>Enlever la photo</button>
-        </div>
-      ) : (
-        <Choices list={BOOK_EMOJIS} value={form.emoji} onChange={(emoji) => set({ emoji })} />
-      )}
+      {!form.photo && <Choices list={BOOK_EMOJIS} value={form.emoji} onChange={(emoji) => set({ emoji })} />}
     </Form>
   )
 }
@@ -177,18 +174,12 @@ function ReaderForm({ reader, onClose }) {
   )
 }
 
+// Le prénom en gros : c'est lui que l'IA lit sur la carte
 function Card({ reader }) {
-  const [qr, setQr] = useState('')
-  useEffect(() => {
-    QRCode.toDataURL(`CARTE-${reader.id}`, { width: 300, margin: 1 }).then(setQr)
-  }, [reader.id])
-
   return (
     <div className="member-card" style={{ '--color': reader.color }}>
       <span className="emoji">{reader.avatar}</span>
       <strong>{reader.name}</strong>
-      {qr && <img src={qr} alt={`Code de la carte ${reader.id}`} />}
-      <span>Carte n° {reader.id}</span>
     </div>
   )
 }
@@ -254,7 +245,6 @@ export function Desk({ data, refresh }) {
               <button key={b.id} className="item" onClick={() => setEditing({ item: b })}>
                 <Cover book={b} />
                 <strong>{b.title}</strong>
-                <small>n° {b.code}</small>
                 <small>{who ? `${who.avatar} ${who.name}, jusqu’au ${longDate(b.dueAt)}` : '✅ Ici'}</small>
               </button>
             )
@@ -269,7 +259,6 @@ export function Desk({ data, refresh }) {
             <button key={r.id} className="item" onClick={() => setEditing({ item: r })}>
               <span className="emoji">{r.avatar}</span>
               <strong>{r.name}</strong>
-              <small>carte n° {r.id}</small>
             </button>
           ))}
         </div>

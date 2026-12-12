@@ -61,16 +61,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .steps .past { opacity: 1; background: #9fe0a8; }
 .who { margin: 0; padding: 8px 24px; background: #fff; border: 5px solid var(--color); border-radius: 30px; font-weight: 800; }
 
-.code-input { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 36px; }
-.or { font-weight: 800; opacity: 0.6; }
-.scanner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.scanner .big-button { width: 260px; min-height: 220px; }
-.camera { width: min(360px, 90vw); border-radius: 24px; background: #000; }
-
-.keypad { display: grid; grid-template-columns: repeat(3, 84px); gap: 12px; }
-.keypad output { grid-column: 1 / -1; min-height: 60px; padding: 8px; border-radius: 16px; background: #fff; font-size: 30px; font-weight: 800; letter-spacing: 3px; overflow-wrap: anywhere; }
-.keypad button { height: 72px; border-radius: 20px; background: #fff; font-size: 32px; box-shadow: 0 5px 0 #e3d2b4; }
-.keypad .ok { background: #9fe0a8; }
+.photo { width: min(320px, 90vw); min-height: 200px; }
+.question { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.or { margin: 0; font-weight: 800; opacity: 0.6; }
+.choices .item { min-height: 0; }
 
 .ticket { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(440px, 100%); padding: 28px; background: #fff; border-radius: 24px; box-shadow: 0 8px 24px #0001; }
 .stamp { padding: 12px 20px; border: 6px double #c0392b; border-radius: 12px; color: #c0392b; font-weight: 800; transform: rotate(-5deg); animation: stamp 0.35s ease-out; }
@@ -99,7 +93,7 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 .slots span { width: 76px; height: 76px; border: 4px dashed #c9ad7d; border-radius: 20px; font-size: 40px; line-height: 66px; }
 
 .member-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; background: #fff; border: 8px solid var(--color); border-radius: 24px; break-inside: avoid; }
-.member-card img { width: 140px; height: 140px; }
+.member-card strong { font-size: 36px; overflow-wrap: anywhere; }
 
 @media print {
   .home, .tabs, .no-print { display: none; }
@@ -107,3 +101,4 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
   .cards { grid-template-columns: repeat(3, 1fr); }
   .member-card { print-color-adjust: exact; }
 }
+.ticket .row .big-button { min-width: 160px; }
