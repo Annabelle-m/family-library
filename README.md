@@ -25,7 +25,8 @@ Il faut Docker et un compte Cloudflare gratuit (pour l'IA).
 3. Lancer : `docker compose up --build`
 
 - Sur l'ordinateur : http://localhost:5173
-- Sur la tablette (même wifi) : http://ADRESSE-IP-DE-L-ORDINATEUR:5173
+- Sur la tablette (même wifi) : https://ADRESSE-IP-DE-L-ORDINATEUR:5174
+  (la première fois, Safari prévient que le certificat est « maison » : afficher les détails puis visiter le site)
 
 Sans clé, le jeu marche quand même : on touche les images au lieu de prendre une photo.
 

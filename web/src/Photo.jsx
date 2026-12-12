@@ -45,7 +45,7 @@ function Webcam({ shape, onPhoto, onClose, onFail }) {
     let closed = false
     const stop = () => stream?.getTracks().forEach((track) => track.stop())
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } })
+      .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } })
       .then((s) => {
         stream = s
         if (closed) return stop()
