@@ -11,12 +11,33 @@ export async function shrink(file, size) {
   return canvas.toDataURL('image/jpeg', 0.8)
 }
 
-// Sur tablette, le champ « capture » ouvre directement l'appareil photo.
-// Sur ordinateur il ouvrirait un choix de fichier : on montre alors la webcam.
-const useWebcam = () =>
-  !window.matchMedia('(pointer: coarse)').matches && Boolean(navigator.mediaDevices?.getUserMedia)
+// La caméra dans la page permet de dessiner un repère par-dessus. Le navigateur ne
+// l'autorise qu'en localhost ou en https : sinon le champ « capture » ouvre
+// l'appareil photo de la tablette.
+const useWebcam = () => Boolean(navigator.mediaDevices?.getUserMedia)
 
-function Webcam({ onPhoto, onClose, onFail }) {
+// Dessin qui montre ce qu'il faut photographier : une carte ou un livre
+function Shape({ shape, className }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+      {shape === 'card' ? (
+        <>
+          <rect x="10" y="25" width="80" height="50" rx="5" />
+          <rect x="17" y="34" width="22" height="28" rx="3" />
+          <path d="M47 39h35M47 49h26" />
+          <path d="M48 58v9M52 58v9M58 58v9M61 58v9M67 58v9M73 58v9M76 58v9M81 58v9" />
+        </>
+      ) : (
+        <>
+          <rect x="21" y="7" width="58" height="86" rx="4" />
+          <path d="M31 7v86M41 24h28M46 34h18" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+function Webcam({ shape, onPhoto, onClose, onFail }) {
   const video = useRef(null)
 
   useEffect(() => {
@@ -49,7 +70,11 @@ function Webcam({ onPhoto, onClose, onFail }) {
 
   return (
     <div className="webcam">
-      <video ref={video} autoPlay muted playsInline />
+      <p>{shape === 'card' ? 'Mets la carte ici' : 'Mets le livre ici'}</p>
+      <div className="viewfinder">
+        <video ref={video} autoPlay muted playsInline />
+        <Shape shape={shape} className="guide" />
+      </div>
       <div className="row">
         <button type="button" className="big-button yellow" onClick={take}>📸 Clic !</button>
         <button type="button" className="small" onClick={onClose}>Annuler</button>
@@ -59,7 +84,7 @@ function Webcam({ onPhoto, onClose, onFail }) {
 }
 
 // Un gros bouton qui ouvre l'appareil photo
-export function PhotoButton({ label, onPhoto }) {
+export function PhotoButton({ label, shape, onPhoto }) {
   const [webcam, setWebcam] = useState(false)
   const [refused, setRefused] = useState(false)
   const input = useRef(null)
@@ -69,6 +94,7 @@ export function PhotoButton({ label, onPhoto }) {
   if (webcam) {
     return (
       <Webcam
+        shape={shape}
         onPhoto={(photo) => { setWebcam(false); onPhoto(photo) }}
         onClose={() => setWebcam(false)}
         onFail={() => { setWebcam(false); setRefused(true) }}
@@ -79,7 +105,7 @@ export function PhotoButton({ label, onPhoto }) {
   return (
     <>
       <button type="button" className="big-button yellow photo" onClick={open}>
-        <span className="emoji">📸</span>{label}
+        <Shape shape={shape} className="shape-icon" />📸 {label}
       </button>
       {refused && <p role="status">La caméra est bloquée. Touche le bouton pour choisir une photo.</p>}
       <input

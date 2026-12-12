@@ -72,7 +72,7 @@ function Identify({ kind, list, render, question, onFound }) {
 
   return (
     <>
-      <PhotoButton label="Prendre une photo" onPhoto={look} />
+      <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
       {kind === 'reader' && !typing && (
         <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
       )}

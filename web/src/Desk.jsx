@@ -143,7 +143,7 @@ function BookForm({ book, onClose }) {
       onDelete={book && (() => api.deleteBook(book.id))}
       onClose={onClose}
     >
-      <PhotoButton label="Photo de la couverture" onPhoto={addPhoto} />
+      <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
       {message && <p role="status">{message}</p>}
       {form.photo && <Cover book={form} />}
       <label>Le titre
@@ -181,7 +181,7 @@ function ReaderForm({ reader, onClose }) {
       onDelete={reader && (() => api.deleteReader(reader.id))}
       onClose={onClose}
     >
-      <PhotoButton label="Photo de la carte" onPhoto={readName} />
+      <PhotoButton shape="card" label="Photo de la carte" onPhoto={readName} />
       {message && <p role="status">{message}</p>}
       <label>Son prénom
         <input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
