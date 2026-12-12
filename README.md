@@ -10,53 +10,46 @@ The goal of this project is to help children manage their personal library in a 
 - Borrow and return books
 - View library statistics
 
-## Technologies 
+## Technologies
 
-- PHP 8
-- HTML5
-- CSS3
-- JavaScript
-- JSON (future data storage)
+- React (Vite) : écrans au format tablette
+- PHP 8 : API
+- MySQL 8
 
-## Project Structure
+## Lancer le jeu
+
+Il faut Docker.
 
 ```
-FamilyLibrary/
-│
-├── index.php
-├── books.php
-├── readers.php
-├── loans.php
-├── statistics.php
-│
-├── classes/
-│   ├── Book.php
-│   ├── Reader.php
-│   ├── Loan.php
-│   └── Library.php
-│
-├── css/
-│   └── style.css
-│
-├── images/
-│   ├── books/
-│   ├── avatars/
-│   └── icons/
-│
-└── data/
+docker compose up --build
+```
+
+- Sur l'ordinateur : http://localhost:5173
+- Sur la tablette (même wifi) : http://ADRESSE-IP-DE-L-ORDINATEUR:5173
+
+Pour repartir de zéro (efface les emprunts) : `docker compose down -v`
+
+Le jeu n'a pas de mot de passe : à utiliser seulement sur le wifi de la maison.
+
+## Structure
+
+```
+api/    classes PHP et point d'entrée de l'API
+db/     tables et données fictives
+web/    application React
 ```
 
 ## Roadmap
 
 - [x] Object-oriented architecture
 - [x] Library engine
-- [ ] Home page
-- [ ] Books page
-- [ ] Readers page
-- [ ] Loans page
-- [ ] Statistics page
+- [x] Base MySQL
+- [x] Prêter et rendre un livre
+- [ ] Ajouter ses propres livres
+- [ ] Ajouter des lecteurs
+- [ ] Statistiques
+- [ ] Scan du code-barres
 - [ ] Progressive Web App (PWA)
-- [ ] Responsive design
 
 ## Author
 

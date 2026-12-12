@@ -70,10 +70,10 @@ class Library
     // LOAN MANAGEMENT
     // =========================
 
-    public function loanBook(Book $book, Reader $reader): void
+    public function loanBook(Book $book, Reader $reader): ?Loan
     {
         if (!$book->isAvailable()) {
-            return;
+            return null;
         }
 
         $book->borrow();
@@ -81,17 +81,28 @@ class Library
         $loan = new Loan($book, $reader);
 
         $this->loans[] = $loan;
+
+        return $loan;
     }
 
-    public function returnBook(Book $book): void
+    public function returnBook(Book $book): bool
     {
         foreach ($this->loans as $key => $loan) {
             if ($book === $loan->getBook()) {
                 $book->returnBook();
                 unset($this->loans[$key]);
-                return;
+                return true;
             }
         }
+
+        return false;
+    }
+
+    // Recharge un emprunt déjà enregistré en base
+    public function restoreLoan(Loan $loan): void
+    {
+        $loan->getBook()->borrow();
+        $this->loans[] = $loan;
     }
 
     // =========================
@@ -191,101 +202,6 @@ class Library
     }
 
     // =========================
-    // BOOK DISPLAY
-    // =========================
-
-    public function showBooks(): void
-    {
-        foreach ($this->books as $book) {
-            if ($book->isAvailable()) {
-                $status = "Disponible";
-            } else {
-                $status = "Emprunté";
-            }
-
-            echo "Titre : " . $book->getTitle()
-                . " - Auteur : " . $book->getAuthor()
-                . " - Statut : " . $status
-                . "<br>";
-        }
-    }
-
-    public function showAvailableBooks(): void
-    {
-        foreach ($this->books as $book) {
-            if ($book->isAvailable()) {
-                echo "Titre : " . $book->getTitle()
-                    . " - Auteur : " . $book->getAuthor()
-                    . "<br>";
-            }
-        }
-    }
-
-    public function showBorrowedBooks(): void
-    {
-        foreach ($this->books as $book) {
-            if (!$book->isAvailable()) {
-                echo "Titre : " . $book->getTitle()
-                    . " - Auteur : " . $book->getAuthor()
-                    . "<br>";
-            }
-        }
-    }
-
-    // =========================
-    // READER DISPLAY
-    // =========================
-
-    public function showReaders(): void
-    {
-        foreach ($this->readers as $reader) {
-            echo "Nom : " . $reader->getLastName()
-                . " - Prénom : " . $reader->getFirstName()
-                . " - Couleur : " . $reader->getColor()
-                . " - Avatar : " . $reader->getAvatar()
-                . "<br>";
-        }
-    }
-
-    // =========================
-    // LOAN DISPLAY
-    // =========================
-
-    public function showLoans(): void
-    {
-        foreach ($this->loans as $loan) {
-            echo "Titre : " . $loan->getBook()->getTitle()
-                . " - Lecteur : "
-                . $loan->getReader()->getFirstName()
-                . " "
-                . $loan->getReader()->getLastName()
-                . "<br>";
-        }
-    }
-
-    public function showReaderLoans(Reader $reader): void
-    {
-        foreach ($this->loans as $loan) {
-            if ($reader === $loan->getReader()) {
-                echo $loan->getBook()->getTitle()
-                    . "<br>";
-            }
-        }
-    }
-
-    public function showBookLoans(Book $book): void
-    {
-        foreach ($this->loans as $loan) {
-            if ($book === $loan->getBook()) {
-                echo $loan->getReader()->getFirstName()
-                    . " "
-                    . $loan->getReader()->getLastName()
-                    . "<br>";
-            }
-        }
-    }
-
-    // =========================
     // COUNTERS
     // =========================
 
@@ -328,18 +244,5 @@ class Library
         }
 
         return $counter;
-    }
-
-    // =========================
-    // STATISTICS
-    // =========================
-
-    public function showStatistics(): void
-    {
-        echo "Nombre de livres : " . $this->countBooks() . "<br>"
-            . "Nombre de livres empruntés : " . $this->countBorrowedBooks() . "<br>"
-            . "Nombre de lecteurs : " . $this->countReaders() . "<br>"
-            . "Nombre de livres disponibles : " . $this->countAvailableBooks() . "<br>"
-            . "Nombre d'emprunts : " . $this->countLoans() . "<br>";
     }
 }

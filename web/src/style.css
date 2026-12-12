@@ -1,0 +1,66 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff6e6;
+  color: #3b2a1a;
+  font-family: ui-rounded, "Nunito", "Comic Sans MS", system-ui, sans-serif;
+  font-size: 22px;
+  user-select: none;
+}
+
+main {
+  min-height: 100dvh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 90px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); }
+.big { font-size: 32px; }
+.error { background: #ffd9d4; padding: 12px 24px; border-radius: 16px; }
+.emoji { font-size: 2.6em; line-height: 1.1; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { transform: scale(0.95); }
+button:focus-visible { outline: 4px solid #1d6fd6; outline-offset: 3px; }
+button:disabled { opacity: 0.6; }
+
+.speak { margin-left: 12px; background: none; font-size: 0.8em; min-width: 64px; min-height: 64px; }
+.home { position: fixed; top: 16px; left: 16px; min-height: 60px; padding: 0 22px; border-radius: 30px; background: #fff; box-shadow: 0 4px 0 #e3d2b4; }
+
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px; width: 100%; }
+
+.choice, .card, .book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 28px;
+  font-weight: 700;
+}
+.choice { min-width: 260px; min-height: 180px; padding: 24px; font-size: 34px; background: #ffc94d; box-shadow: 0 8px 0 #d99b16; }
+.card { min-height: 200px; background: #fff; border: 8px solid var(--color); }
+.book { min-height: 240px; padding: 16px; background: var(--color); color: #fff; border-radius: 8px 24px 24px 8px; box-shadow: inset 14px 0 0 #0003, 0 8px 0 #0002; text-shadow: 0 1px 3px #0008; }
+
+.ticket { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(440px, 100%); padding: 28px; background: #fff; border-radius: 20px; box-shadow: 0 8px 24px #0001; }
+.stamp { margin-top: 12px; padding: 12px 20px; border: 6px double #c0392b; border-radius: 12px; color: #c0392b; font-weight: 800; transform: rotate(-6deg); animation: stamp 0.35s ease-out; }
+@keyframes stamp { from { transform: scale(2.5) rotate(-6deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+
+.shelf { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px; row-gap: 20px; width: 100%; padding: 0 16px; border-bottom: 18px solid #a9713f; }
+.spine { display: flex; align-items: center; justify-content: center; width: 72px; height: 170px; border-radius: 8px 8px 0 0; background: var(--color); font-size: 36px; }
+.gap { border: 5px dashed #a9713f; background: #ffe9b8; }

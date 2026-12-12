@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: library
+      MYSQL_USER: library
+      MYSQL_PASSWORD: library
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ulibrary", "-plibrary"]
+      interval: 5s
+      retries: 30
+
+  api:
+    build: ./api
+    environment:
+      DB_HOST: db
+      TZ: Europe/Paris
+    volumes:
+      - ./api:/app
+    command: ["php", "-d", "date.timezone=Europe/Paris", "-S", "0.0.0.0:8000", "public/index.php"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: node:22
+    working_dir: /app
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./web:/app
+      - web-modules:/app/node_modules
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  web-modules:
