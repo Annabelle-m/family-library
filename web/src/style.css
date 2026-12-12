@@ -135,3 +135,8 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 @keyframes wiggle { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .popup, .popup .emoji, .confetti { animation: none; } .confetti { display: none; } }
+
+/* Mon secret : moins de vide pour que « Suivant » reste en bas sans faire défiler */
+main:has(.secret-form) { gap: 8px; padding-top: 80px; padding-bottom: 8px; }
+.secret-form { padding: 10px; gap: 8px; }
+.secret-form p { margin: 0; }

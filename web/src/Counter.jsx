@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Face, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
 
 const person = (r) => (
   <>
@@ -122,6 +122,7 @@ export function Borrow({ data, refresh, onHome }) {
   const [reader, setReader] = useState(null)
   const [loan, setLoan] = useState(null)
   const [error, setError] = useState('')
+  const [party, setParty] = useState(false)
   const busy = useRef(false)
 
   const borrow = async (book) => {
@@ -131,6 +132,7 @@ export function Borrow({ data, refresh, onHome }) {
       const { dueAt } = await api.lend(book.id, reader.id)
       await refresh()
       setLoan({ book, dueAt })
+      setParty(true)
       setError('')
     } catch (e) {
       setError(e.message)
@@ -154,6 +156,9 @@ export function Borrow({ data, refresh, onHome }) {
           question="C’est ce livre ?" onFound={borrow}
           onBack={() => { setReader(null); setError('') }} />
       )}
+      {party && (
+        <Popup emoji="📖" title="Bonne lecture !" text={`${reader.name}, tu empruntes « ${loan.book.title} ».`} onClose={() => setParty(false)} />
+      )}
       {loan && (
         <div className="ticket">
           <Back onClick={onHome} />
@@ -171,6 +176,7 @@ export function Return({ data, refresh, onHome }) {
   const [reader, setReader] = useState(null)
   const [book, setBook] = useState(null)
   const [error, setError] = useState('')
+  const [party, setParty] = useState(false)
   const busy = useRef(false)
   const borrowed = data.books.filter((b) => b.readerId !== null)
   const mine = borrowed.filter((b) => b.readerId === reader?.id)
@@ -182,6 +188,7 @@ export function Return({ data, refresh, onHome }) {
       await api.giveBack(found.id)
       await refresh()
       setBook(found)
+      setParty(true)
       setError('')
     } catch (e) {
       setError(e.message)
@@ -216,6 +223,9 @@ export function Return({ data, refresh, onHome }) {
             ))}
           </div>
         </>
+      )}
+      {party && (
+        <Popup emoji="🌟" title="Merci !" text={`« ${book.title} » est de retour. Un autre enfant peut le lire.`} onClose={() => setParty(false)} />
       )}
       {book && (
         <div className="ticket">

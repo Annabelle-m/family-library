@@ -51,3 +51,20 @@ export function Face({ reader }) {
     ? <img className="face" src={reader.photo} alt="" />
     : <span className="emoji">{reader.avatar}</span>
 }
+
+// La fête après une action réussie
+export function Popup({ emoji, title, text, onClose }) {
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label={title}>
+      {['🎉', '⭐', '🎈', '✨', '🌈', '🎊', '⭐', '🎈'].map((e, i) => (
+        <span key={i} className="confetti" style={{ left: `${6 + i * 12}%`, animationDelay: `${i * 0.2}s` }} aria-hidden="true">{e}</span>
+      ))}
+      <div className="popup">
+        <span className="emoji">{emoji}</span>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <button type="button" className="big-button green" onClick={onClose}>👍 Super</button>
+      </div>
+    </div>
+  )
+}

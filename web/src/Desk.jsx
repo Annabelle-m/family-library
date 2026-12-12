@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Face, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
 import { Barcode, newCode } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
@@ -19,16 +19,13 @@ const pick = (list, value) => COLORS[list.indexOf(value) % COLORS.length] ?? COL
 // Efface la dernière image choisie
 const erase = (value) => [...value].slice(0, -1).join('')
 
-function PictureChoice({ value, onChange, children }) {
+function PictureChoice({ value, onChange }) {
   const chosen = [...value]
   return (
     <>
-      <div className="row">
-        <p className="slots" aria-label="Images choisies">
-          {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
-        </p>
-        {children}
-      </div>
+      <p className="slots" aria-label="Images choisies">
+        {[0, 1, 2].map((i) => <span key={i}>{chosen[i]}</span>)}
+      </p>
       <div className="pictures">
         {PICTURES.map((p) => (
           <button type="button" key={p} onClick={() => onChange(chosen.length >= 3 ? p : value + p)}>{p}</button>
@@ -130,7 +127,7 @@ function Form({ title, onSave, onClose, ready, children }) {
   )
 }
 
-function BookForm({ book, onClose }) {
+function BookForm({ book, onClose, onAdded }) {
   const [form, setForm] = useState(book ?? { title: '', emoji: '📘', photo: null })
   const [message, setMessage] = useState('')
   const set = (changes) => setForm((f) => ({ ...f, ...changes }))
@@ -153,7 +150,10 @@ function BookForm({ book, onClose }) {
     <Form
       title={book ? 'Modifier le livre' : 'Nouveau livre'}
       ready={form.title.trim()}
-      onSave={() => api.saveBook({ ...form, color: pick(BOOK_EMOJIS, form.emoji) })}
+      onSave={async () => {
+        await api.saveBook({ ...form, color: pick(BOOK_EMOJIS, form.emoji) })
+        if (!book) onAdded({ emoji: '📚', title: 'Nouveau livre !', text: `« ${form.title.trim()} » est rangé dans ta bibliothèque.` })
+      }}
       onClose={onClose}
     >
       <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
@@ -167,7 +167,7 @@ function BookForm({ book, onClose }) {
   )
 }
 
-function ReaderForm({ reader, onClose }) {
+function ReaderForm({ reader, onClose, onAdded }) {
   const [name, setName] = useState(reader?.name ?? '')
   const [avatar, setAvatar] = useState(reader?.avatar ?? AVATARS[0])
   const [code, setCode] = useState(reader?.code ?? '')
@@ -192,7 +192,10 @@ function ReaderForm({ reader, onClose }) {
     <Form
       title={reader ? 'Modifier' : 'Nouvelle personne'}
       ready={name.trim()}
-      onSave={() => api.saveReader({ id: reader?.id, name, photo, code: code || newCode(), avatar, color: pick(AVATARS, avatar) })}
+      onSave={async () => {
+        await api.saveReader({ id: reader?.id, name, photo, code: code || newCode(), avatar, color: pick(AVATARS, avatar) })
+        if (!reader) onAdded({ emoji: '🤗', title: 'Bienvenue !', text: `${name.trim()} a maintenant sa carte de lecteur.` })
+      }}
       onClose={onClose}
     >
       <PhotoButton shape="card" label="Photo de la carte" onPhoto={readName} />
@@ -254,22 +257,6 @@ function Sheet({ onDelete, onEdit, onClose, children }) {
   )
 }
 
-function Bravo({ onClose }) {
-  return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Bravo">
-      {['🎉', '⭐', '🎈', '✨', '🌈', '🎊', '⭐', '🎈'].map((e, i) => (
-        <span key={i} className="confetti" style={{ left: `${6 + i * 12}%`, animationDelay: `${i * 0.2}s` }} aria-hidden="true">{e}</span>
-      ))}
-      <div className="popup">
-        <span className="emoji">🥳</span>
-        <h2>Bravo !</h2>
-        <p>Ton nouveau secret est enregistré 🤫</p>
-        <button type="button" className="big-button green" onClick={onClose}>👍 Super</button>
-      </div>
-    </div>
-  )
-}
-
 // Le nouveau secret se donne deux fois, pour être sûre de s'en souvenir
 function SecretForm({ onHome }) {
   const [first, setFirst] = useState('')
@@ -309,16 +296,13 @@ function SecretForm({ onHome }) {
   }
 
   return (
-    <form className="column panel" onSubmit={submit}>
+    <form className="column panel secret-form" onSubmit={submit}>
       <Back onClick={back} />
-      <h2>Changer mes 3 images</h2>
       <p><strong>{first ? '2. Encore une fois' : '1. Mes 3 nouvelles images'}</strong></p>
-      {/* le bouton est à côté des cases : visible sans faire défiler */}
-      <PictureChoice value={value} onChange={setValue}>
-        <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
-      </PictureChoice>
+      <PictureChoice value={value} onChange={setValue} />
+      <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
       {message && <p role="status">{message}</p>}
-      {done && <Bravo onClose={() => setDone(false)} />}
+      {done && <Popup emoji="🥳" title="Bravo !" text="Ton nouveau secret est enregistré 🤫" onClose={() => setDone(false)} />}
     </form>
   )
 }
@@ -331,6 +315,7 @@ export function Desk({ data, refresh, onHome }) {
   const list = tab === 'books' ? data.books : tab === 'readers' ? data.readers : []
   const seen = list.find((item) => item.id === viewing)
 
+  const [party, setParty] = useState(null) // la pop-up après un ajout
   const [only, setOnly] = useState(null) // la seule carte à imprimer
 
   // l'écran doit être à jour avant d'ouvrir la fenêtre d'impression
@@ -346,8 +331,8 @@ export function Desk({ data, refresh, onHome }) {
 
   if (editing) {
     return tab === 'books'
-      ? <BookForm book={editing.item} onClose={close} />
-      : <ReaderForm reader={editing.item} onClose={close} />
+      ? <BookForm book={editing.item} onClose={close} onAdded={setParty} />
+      : <ReaderForm reader={editing.item} onClose={close} onAdded={setParty} />
   }
 
   if (seen) {
@@ -381,6 +366,7 @@ export function Desk({ data, refresh, onHome }) {
 
   return (
     <>
+      {party && <Popup {...party} onClose={() => setParty(null)} />}
       {tab !== 'secret' && <Back onClick={onHome} />}
       <div className="tabs">
         {[['books', '📚 Mes livres'], ['readers', '🧑‍🤝‍🧑 Les gens'], ['cards', '🪪 Les cartes'], ['secret', '🤫 Mon secret']].map(([key, label]) => (
