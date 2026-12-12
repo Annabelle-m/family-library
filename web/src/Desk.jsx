@@ -6,6 +6,9 @@ import { Back, Cover, Face, Popup, Title, longDate, Reading } from './ui.jsx'
 import { scanBook } from './scan.js'
 import { Barcode, newCode, onlyDigits, spaced } from './barcode.jsx'
 
+// photo du code-barres masquée pour le moment : passer à true pour la remettre
+const BARCODE_PHOTO = false
+
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
 const BOOK_EMOJIS = ['📘', '🐱', '🐉', '🌙', '🚀', '🌳', '🎂', '🦄', '🐠', '👑', '🦖', '⚽']
 const AVATARS = [
@@ -149,7 +152,7 @@ function BookForm({ book, onClose, onAdded }) {
       if (title) set({ title })
       if (scanned || (isbn && !form.isbn)) set({ isbn })
       // le code-barres est au dos : on le demande s'il manque encore
-      const back = isbn || form.isbn ? '' : ' Retourne le livre et prends le code-barres en photo !'
+      const back = !BARCODE_PHOTO || isbn || form.isbn ? '' : ' Retourne le livre et prends le code-barres en photo !'
       setMessage((title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !') + back)
     } catch (e) {
       setMessage(`${e.message}. Écris le titre !`)
@@ -221,7 +224,7 @@ function BookForm({ book, onClose, onAdded }) {
           <h3>1. Prends une photo</h3>
           <div className="photo-row">
             <PhotoButton shape="book" label="Couverture" onPhoto={addPhoto} />
-            <PhotoButton shape="barcode" label="Code-barres" onPhoto={readBarcode} />
+            {BARCODE_PHOTO && <PhotoButton shape="barcode" label="Code-barres" onPhoto={readBarcode} />}
           </div>
           {form.photo ? <Cover book={form} /> : <p className="cover-slot">La couverture s’affichera ici</p>}
         </section>
