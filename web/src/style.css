@@ -141,6 +141,8 @@ main:has(.secret-form) { gap: 8px; padding-top: 80px; padding-bottom: 8px; }
 .secret-form { padding: 10px; gap: 8px; }
 .secret-form p { margin: 0; }
 
-/* couverture : un cadre en hauteur, comme un livre, pour qu'il soit plus grand */
-.viewfinder.book { width: min(48vh, 100%, calc(100vw - 396px)); }
-.viewfinder.book video { aspect-ratio: 3 / 4; object-fit: cover; min-height: 0; }
+/* couverture : un grand carré */
+.viewfinder.book { width: min(62vh, 100%, calc(100vw - 396px)); }
+.viewfinder.book video { aspect-ratio: 1; object-fit: cover; min-height: 0; }
+.cover:has(img) { width: 150px; height: 150px; border-radius: 16px; box-shadow: none; }
+.panel .cover:has(img), .big-cover .cover:has(img) { width: min(280px, 100%); height: auto; aspect-ratio: 1; }

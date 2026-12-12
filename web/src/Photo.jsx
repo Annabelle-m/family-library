@@ -31,8 +31,8 @@ function Shape({ shape, className }) {
         <path d="M14 30v40M22 30v40M27 30v40M36 30v40M44 30v40M49 30v40M58 30v40M64 30v40M73 30v40M78 30v40M86 30v40" />
       ) : (
         <>
-          <rect x="21" y="7" width="58" height="86" rx="4" />
-          <path d="M31 7v86M41 24h28M46 34h18" />
+          <rect x="7" y="7" width="86" height="86" rx="4" />
+          <path d="M18 7v86M32 26h46M40 36h30" />
         </>
       )}
     </svg>
@@ -64,9 +64,12 @@ function Webcam({ shape, onPhoto, onClose, onFail }) {
   const take = () => {
     if (!video.current.videoWidth) return
     const canvas = document.createElement('canvas')
-    canvas.width = video.current.videoWidth
-    canvas.height = video.current.videoHeight
-    canvas.getContext('2d').drawImage(video.current, 0, 0)
+    const { videoWidth: width, videoHeight: height } = video.current
+    // couverture : on ne garde que le carré du milieu, celui qu'on voit à l'écran
+    const side = Math.min(width, height)
+    canvas.width = shape === 'book' ? side : width
+    canvas.height = shape === 'book' ? side : height
+    canvas.getContext('2d').drawImage(video.current, (canvas.width - width) / 2, (canvas.height - height) / 2)
     canvas.toBlob(onPhoto, 'image/jpeg', 0.9)
   }
 

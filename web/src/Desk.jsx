@@ -136,12 +136,14 @@ function BookForm({ book, onClose, onAdded }) {
   const addPhoto = async (file) => {
     setMessage('👀 Je lis le titre…')
     try {
-      const small = await shrink(file, 500)
+      const small = await shrink(file, 700)
       set({ photo: small })
       const { title, isbn } = await api.recognize('cover', await shrink(file, 1024))
       if (title) set({ title })
       if (isbn) set({ isbn })
-      setMessage(title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !')
+      // le code-barres est au dos : on le demande s'il manque encore
+      const back = isbn || form.isbn ? '' : ' Retourne le livre et prends le code-barres en photo !'
+      setMessage((title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !') + back)
     } catch (e) {
       setMessage(`${e.message}. Écris le titre !`)
     }
