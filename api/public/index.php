@@ -7,7 +7,7 @@ foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai'] as $class) {
 }
 
 const LOAN_DAYS = 14;
-// Code de secours des parents : toujours accepté, impossible à changer dans le jeu
+// Seul code écrit accepté, impossible à changer dans le jeu
 const PARENT_CODE = '123';
 
 function respond(mixed $data, int $status = 200): never
@@ -234,16 +234,15 @@ try {
 
     switch ($path) {
         case '/api/login':
-            $secret = $db->query('SELECT pictures, word FROM settings WHERE id = 1')->fetch();
+            $secret = $db->query('SELECT pictures FROM settings WHERE id = 1')->fetch();
             $ok = ($input['kind'] ?? '') === 'pictures'
                 ? ($input['value'] ?? '') === $secret['pictures']
-                : trim((string) ($input['value'] ?? '')) === PARENT_CODE
-                    || mb_strtolower(trim((string) ($input['value'] ?? ''))) === mb_strtolower($secret['word']);
+                : trim((string) ($input['value'] ?? '')) === PARENT_CODE;
             $ok ? respond(['ok' => true]) : respond(['error' => "Ce n'est pas le bon secret"], 401);
 
         case '/api/secret':
-            $column = ($input['kind'] ?? '') === 'pictures' ? 'pictures' : 'word';
-            $db->prepare("UPDATE settings SET $column = ? WHERE id = 1")
+            // seules les images se changent : le code écrit reste celui des parents
+            $db->prepare('UPDATE settings SET pictures = ? WHERE id = 1')
                ->execute([field($input, 'value', 30)]);
             break;
 

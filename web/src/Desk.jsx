@@ -255,33 +255,30 @@ function ReaderView({ reader, books, onEdit, onClose }) {
 
 // Le nouveau secret se donne deux fois, pour être sûre de s'en souvenir
 function SecretForm() {
-  const [kind, setKind] = useState('word')
   const [first, setFirst] = useState('')
   const [value, setValue] = useState('')
   const [message, setMessage] = useState('')
-  const ready = kind === 'pictures' ? [...value].length === 3 : value.trim()
+  const ready = [...value].length === 3
 
-  const restart = (next = kind) => {
-    setKind(next)
+  const restart = () => {
     setFirst('')
     setValue('')
   }
 
   const submit = async (e) => {
     e.preventDefault()
-    const typed = value.trim()
     if (!first) {
-      setFirst(typed)
+      setFirst(value)
       setValue('')
       setMessage('')
       return
     }
-    if (typed.toLowerCase() !== first.toLowerCase()) {
+    if (value !== first) {
       setMessage('Ce n’est pas pareil. Recommence !')
       return restart()
     }
     try {
-      await api.saveSecret(kind, typed)
+      await api.saveSecret('pictures', value)
       setMessage('Nouveau secret enregistré 🤫')
       restart()
     } catch (err) {
@@ -291,17 +288,9 @@ function SecretForm() {
 
   return (
     <form className="column panel" onSubmit={submit}>
-      <h2>Changer mon secret</h2>
-      <div className="tabs">
-        <button type="button" className={kind === 'word' ? 'on' : ''} onClick={() => restart('word')}>✏️ Mon mot de passe</button>
-        <button type="button" className={kind === 'pictures' ? 'on' : ''} onClick={() => restart('pictures')}>🖼️ Mes 3 images</button>
-      </div>
-      <p><strong>{first ? '2. Encore une fois' : '1. Mon nouveau secret'}</strong></p>
-      {kind === 'pictures' ? (
-        <PictureChoice value={value} onChange={setValue} />
-      ) : (
-        <input type="password" maxLength={30} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Nouveau mot de passe" />
-      )}
+      <h2>Changer mes 3 images</h2>
+      <p><strong>{first ? '2. Encore une fois' : '1. Mes 3 nouvelles images'}</strong></p>
+      <PictureChoice value={value} onChange={setValue} />
       <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
       {message && <p role="status">{message}</p>}
     </form>
