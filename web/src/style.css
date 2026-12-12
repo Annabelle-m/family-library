@@ -135,3 +135,41 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 @keyframes wiggle { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .popup, .popup .emoji, .confetti { animation: none; } .confetti { display: none; } }
+
+/* Éviter de faire défiler : on serre tout ce qui peut l'être */
+main { gap: 14px; padding: 84px 20px 16px; }
+main > div:last-child:empty { display: none; }
+.back-bottom { position: fixed; left: 14px; bottom: 12px; z-index: 1; }
+main:has(.grid) { padding-bottom: 88px; }
+/* pendant la photo ou la saisie du code, rien d'autre */
+main:has(.webcam) :is(.or, .choices, .type-code),
+main:has(.keypad) :is(.or, .choices, .photo) { display: none; }
+main:has(.webcam), main:has(.keypad) { padding-bottom: 16px; }
+.form .pictures { max-width: 440px; gap: 8px; }
+.form .pictures button { width: 62px; height: 62px; font-size: 34px; }
+
+/* tablette tenue en largeur */
+@media (min-width: 900px) and (max-height: 850px) {
+  h1 { font-size: 36px; }
+  .panel { padding: 16px; gap: 10px; }
+  main { gap: 10px; }
+  .big-button.photo { flex-direction: row; min-height: 90px; width: auto; }
+  .shape-icon { width: 48px; height: 48px; }
+  .grid { gap: 14px; }
+  .item { min-height: 150px; padding: 10px; gap: 4px; }
+  .item .emoji { font-size: 1.8em; }
+  .item .face { height: 80px; }
+  .item .cover { width: 74px; height: 94px; font-size: 40px; }
+  .big-cover .cover { width: 140px; height: 180px; font-size: 72px; }
+  .pictures { max-width: 460px; gap: 10px; }
+  .pictures button, .slots span { width: 64px; height: 64px; font-size: 34px; }
+  .slots span { line-height: 56px; }
+  .keypad { grid-template-columns: repeat(3, 90px); gap: 10px; }
+  .keypad button { height: 62px; }
+  /* ajout et modification : les icônes à côté des champs */
+  .panel.form { display: grid; grid-template-columns: minmax(0, 360px) auto; justify-content: center; align-content: start; justify-items: center; width: min(880px, 100%); column-gap: 24px; }
+  .panel.form > * { grid-column: 1; }
+  .panel.form > .pictures { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+  .panel.form:not(:has(> .pictures)) { grid-template-columns: minmax(0, 480px); }
+  .panel.form .photo { min-height: 110px; }
+}

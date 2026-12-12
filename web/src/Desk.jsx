@@ -117,7 +117,7 @@ function Form({ title, onSave, onClose, ready, children }) {
   }
 
   return (
-    <form className="column panel" onSubmit={save}>
+    <form className="column panel form" onSubmit={save}>
       <Back onClick={onClose} />
       <h2>{title}</h2>
       {children}

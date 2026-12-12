@@ -40,7 +40,7 @@ export function Back({ onClick }) {
   return (
     <>
       <button type="button" className="home back" onClick={onClick}>⬅️ Retour</button>
-      {bottom && createPortal(<button type="button" className="small no-print" onClick={onClick}>⬅️ Retour</button>, bottom)}
+      {bottom && createPortal(<button type="button" className="small no-print back-bottom" onClick={onClick}>⬅️ Retour</button>, bottom)}
     </>
   )
 }
