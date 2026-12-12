@@ -108,9 +108,10 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 .shoot { display: flex; justify-content: center; width: 100%; }
 /* collés aux bords : les pouces les atteignent sans lâcher la tablette */
 .big-button.clic { position: fixed; top: 50%; translate: 0 -50%; z-index: 1; min-width: 130px; min-height: 220px; padding: 12px; }
-.big-button.clic:first-child { left: 0; border-radius: 0 36px 36px 0; }
-.big-button.clic:last-child { right: 0; border-radius: 36px 0 0 36px; }
-.viewfinder { position: relative; width: min(480px, 100%, calc(100vw - 300px)); }
+.big-button.clic { border: 6px solid #3b2a1a; border-radius: 36px; }
+.big-button.clic:first-child { left: 12px; }
+.big-button.clic:last-child { right: 12px; }
+.viewfinder { position: relative; width: min(480px, 100%, calc(100vw - 324px)); }
 .viewfinder video { display: block; width: 100%; min-height: 240px; border-radius: 24px; background: #000; }
 .guide, .shape-icon { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .guide { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 0 3px #000); pointer-events: none; }
