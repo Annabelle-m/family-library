@@ -60,7 +60,7 @@ function color(array $input): string
 
 function isPhoto(mixed $photo): bool
 {
-    return is_string($photo) && str_starts_with($photo, 'data:image/jpeg;base64,') && strlen($photo) <= 1_500_000;
+    return is_string($photo) && preg_match('#^data:image/(jpeg|png);base64,#', $photo) && strlen($photo) <= 1_500_000;
 }
 
 function saveBook(PDO $db, array $input): void
@@ -122,6 +122,15 @@ function recognize(PDO $db, array $input): array
             if ($isbn !== '') {
                 try {
                     $title = Bnf::title($isbn) ?? $title;
+                } catch (RuntimeException $e) {
+                    error_log($e->getMessage());
+                }
+            }
+
+            // pas de code-barres sur la photo : on essaie de le retrouver avec le titre
+            if ($isbn === '' && $title !== '') {
+                try {
+                    $isbn = Bnf::isbn($title) ?? '';
                 } catch (RuntimeException $e) {
                     error_log($e->getMessage());
                 }
@@ -311,14 +320,16 @@ try {
 
         case '/api/isbn':
             try {
-                $title = Bnf::title(digits($input['code'] ?? ''));
+                $code = digits($input['code'] ?? '');
+                $title = Bnf::title($code);
+                $photo = Bnf::cover($code);
             } catch (RuntimeException $e) {
                 error_log($e->getMessage());
                 respond(['error' => 'La BnF ne répond pas'], 502);
             }
-            $title === null
+            $title === null && $photo === null
                 ? respond(['error' => 'Je ne trouve pas ce livre'], 404)
-                : respond(['title' => $title]);
+                : respond(['title' => $title, 'photo' => $photo]);
 
         case '/api/recognize':
             try {

@@ -46,7 +46,8 @@ Les photos prises pour être reconnues sont envoyées à Cloudflare Workers AI. 
 
 - **Emprunter** : photo de la carte (ou du prénom écrit), puis photo du livre.
 - **Rendre** : photo du livre.
-- **Code-barres des livres** : le titre vient du catalogue de la BnF (gratuit, sans clé).
+- **Code-barres des livres** : titre et couverture viennent du catalogue de la BnF (gratuit, sans clé),
+  quand elle les connaît. Source des images : Bibliothèque nationale de France.
 - **Mon bureau** : ajouter un livre en photographiant sa couverture, gérer les gens, imprimer les cartes.
 
 ## Roadmap

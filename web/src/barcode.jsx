@@ -25,7 +25,11 @@ export function Barcode({ code }) {
           {[...bars(code)].map((bit, i) => bit === '1' && <rect key={i} x={i} width="1.02" height="30" />)}
         </svg>
       )}
-      <span>{code}</span>
+      <span>{spaced(code)}</span>
     </span>
   )
 }
+
+// Comme sous les barres d'un livre : 9 782070 612758
+export const spaced = (code) => [code.slice(0, 1), code.slice(1, 7), code.slice(7)].filter(Boolean).join(' ')
+export const onlyDigits = (text, max) => text.replace(/\D/g, '').slice(0, max)

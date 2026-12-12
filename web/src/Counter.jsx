@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import * as api from './api.js'
+import { spaced } from './barcode.jsx'
 import { PhotoButton, shrink } from './Photo.jsx'
 import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
 
@@ -22,7 +23,7 @@ function Keypad({ onDone }) {
 
   return (
     <div className="keypad">
-      <output aria-label="Numéro écrit">{value || '…'}</output>
+      <output aria-label="Numéro écrit">{spaced(value) || '…'}</output>
       {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
         <button key={n} onClick={() => add(n)}>{n}</button>
       ))}

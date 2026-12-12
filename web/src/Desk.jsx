@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
 import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
-import { Barcode, newCode } from './barcode.jsx'
+import { Barcode, newCode, onlyDigits, spaced } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
 const BOOK_EMOJIS = ['📘', '🐱', '🐉', '🌙', '🚀', '🌳', '🎂', '🦄', '🐠', '👑', '🦖', '⚽']
@@ -140,7 +140,7 @@ function BookForm({ book, onClose, onAdded }) {
       set({ photo: small })
       const { title, isbn } = await api.recognize('cover', await shrink(file, 1024))
       if (title) set({ title })
-      if (isbn) set({ isbn })
+      if (isbn && !form.isbn) set({ isbn })
       // le code-barres est au dos : on le demande s'il manque encore
       const back = isbn || form.isbn ? '' : ' Retourne le livre et prends le code-barres en photo !'
       setMessage((title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !') + back)
@@ -153,9 +153,11 @@ function BookForm({ book, onClose, onAdded }) {
   const search = async (code) => {
     setMessage('🔎 Je cherche le titre…')
     try {
-      const { title } = await api.findIsbn(code)
-      set({ title })
-      setMessage('Est-ce le bon titre ?')
+      const { title, photo } = await api.findIsbn(code)
+      if (title) set({ title })
+      // sa propre photo de couverture passe avant celle de la BnF
+      setForm((f) => (f.photo || !photo ? f : { ...f, photo }))
+      setMessage(photo && !form.photo ? 'Couverture trouvée à la BnF. Est-ce le bon livre ?' : 'Est-ce le bon titre ?')
     } catch (e) {
       // la BnF ne sait pas : l'IA prend le relais avec la photo de la couverture
       setMessage(form.photo
@@ -194,7 +196,7 @@ function BookForm({ book, onClose, onAdded }) {
       {form.photo && <Cover book={form} />}
       <PhotoButton shape="barcode" label="Photo du code-barres" onPhoto={readBarcode} />
       <label>Le code-barres du livre
-        <input inputMode="numeric" maxLength={13} value={form.isbn ?? ''} onChange={(e) => set({ isbn: e.target.value.replace(/\D/g, '') })} />
+        <input inputMode="numeric" value={spaced(form.isbn ?? '')} onChange={(e) => set({ isbn: onlyDigits(e.target.value, 13) })} />
       </label>
       <button type="button" className="small" disabled={(form.isbn ?? '').length < 10} onClick={() => search(form.isbn)}>🔎 Chercher le titre</button>
       <label>Le titre
@@ -243,7 +245,7 @@ function ReaderForm({ reader, onClose, onAdded }) {
         <input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label>Le code-barres de sa carte
-        <input inputMode="numeric" maxLength={20} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+        <input inputMode="numeric" value={spaced(code)} onChange={(e) => setCode(onlyDigits(e.target.value, 20))} />
       </label>
       {!photo && <Choices list={AVATARS} value={avatar} onChange={setAvatar} />}
     </Form>
