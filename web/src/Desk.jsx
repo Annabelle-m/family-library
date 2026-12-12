@@ -5,7 +5,7 @@ import { PhotoButton, shrink } from './Photo.jsx'
 import { Back, Cover, Face, Title, longDate } from './ui.jsx'
 import { Barcode, newCode } from './barcode.jsx'
 
-const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
+const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
 const BOOK_EMOJIS = ['📘', '🐱', '🐉', '🌙', '🚀', '🌳', '🎂', '🦄', '🐠', '👑', '🦖', '⚽']
 const AVATARS = [
   // la famille d'abord : mamie, papi, maman, papa, les enfants, bébé
