@@ -19,11 +19,10 @@ class Bnf
     {
         $title = str_replace('"', ' ', $title);
         $records = self::search("bib.title all \"$title\" and bib.doctype any \"a\"", 20);
-        $wanted = self::plain($title);
 
         foreach ($records->getElementsByTagNameNS(self::DC, 'title') as $node) {
-            // seulement un titre identique, pour ne pas prendre un autre livre
-            if (self::plain(self::shortTitle($node->textContent)) !== $wanted) {
+            // seulement le même titre, pour ne pas prendre un autre livre
+            if (!Catalog::sameTitle(self::shortTitle($node->textContent), $title)) {
                 continue;
             }
             foreach ($node->parentNode->getElementsByTagNameNS(self::DC, 'identifier') as $id) {
@@ -88,11 +87,6 @@ class Bnf
     private static function shortTitle(string $title): string
     {
         return mb_substr(trim(explode(' / ', $title)[0]), 0, 150);
-    }
-
-    private static function plain(string $text): string
-    {
-        return preg_replace('/[^\p{L}\p{N}]/u', '', mb_strtolower($text));
     }
 
     // les anciens numéros à 10 chiffres deviennent le code-barres à 13 chiffres

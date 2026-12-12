@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai', 'Bnf'] as $class) {
+foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai', 'Bnf', 'Catalog'] as $class) {
     require __DIR__ . "/../src/$class.php";
 }
 
@@ -129,11 +129,7 @@ function recognize(PDO $db, array $input): array
 
             // pas de code-barres sur la photo : on essaie de le retrouver avec le titre
             if ($isbn === '' && $title !== '') {
-                try {
-                    $isbn = Bnf::isbn($title) ?? '';
-                } catch (RuntimeException $e) {
-                    error_log($e->getMessage());
-                }
+                $isbn = Catalog::isbn($title) ?? '';
             }
 
             return ['title' => $title, 'isbn' => $isbn];

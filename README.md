@@ -46,6 +46,8 @@ Les photos prises pour être reconnues sont envoyées à Cloudflare Workers AI. 
 
 - **Emprunter** : photo de la carte (ou du prénom écrit), puis photo du livre.
 - **Rendre** : photo du livre.
+- **Photo de la couverture** : le code-barres est cherché par le titre (BnF, puis Google Books, puis
+  Open Library). Pas garanti. Une clé gratuite `GOOGLE_BOOKS_KEY` dans `.env` aide beaucoup.
 - **Code-barres des livres** : les barres sont lues sur la photo par la tablette (zxing-wasm) ;
   titre et couverture viennent du catalogue de la BnF (gratuit, sans clé),
   quand elle les connaît. Source des images : Bibliothèque nationale de France.
