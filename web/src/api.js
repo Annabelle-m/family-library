@@ -14,7 +14,7 @@ async function request(path, body) {
 
 export const getState = () => request('state')
 export const login = (kind, value) => request('login', { kind, value })
-export const saveSecret = (pictures, word) => request('secret', { pictures, word })
+export const saveSecret = (kind, value) => request('secret', { kind, value })
 export const saveBook = (book) => request('books', book)
 export const deleteBook = (id) => request('books/delete', { id })
 export const saveReader = (reader) => request('readers', reader)

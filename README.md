@@ -29,7 +29,9 @@ Il faut Docker et un compte Cloudflare gratuit (pour l'IA).
 
 Sans clé, le jeu marche quand même : on touche les images au lieu de prendre une photo.
 
-Secret de départ : les images 🐱 ⭐ 🌈 (dans cet ordre) ou le mot `livre`. À changer dans « Mon bureau ».
+Secret de départ : les images 🐱 ⭐ 🌈 (dans cet ordre) ou le mot `livre`. À changer dans « Mon bureau » (à donner deux fois).
+
+Code des parents : `123` (onglet « J'écris »). Il marche toujours et ne se change pas dans le jeu.
 
 Après une mise à jour des tables : `docker compose down -v` (efface toutes les données).
 

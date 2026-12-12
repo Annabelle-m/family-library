@@ -157,6 +157,19 @@ function BookForm({ book, onClose }) {
 function ReaderForm({ reader, onClose }) {
   const [name, setName] = useState(reader?.name ?? '')
   const [avatar, setAvatar] = useState(reader?.avatar ?? AVATARS[0])
+  const [message, setMessage] = useState('')
+
+  // photo d'un papier : l'IA lit le prénom, on peut le corriger
+  const readName = async (file) => {
+    setMessage('👀 Je lis le prénom…')
+    try {
+      const { name: read } = await api.recognize('name', await shrink(file, 1024))
+      if (read) setName(read)
+      setMessage(read ? 'Est-ce le bon prénom ?' : 'Je n’arrive pas à lire. Écris le prénom !')
+    } catch (e) {
+      setMessage(`${e.message}. Écris le prénom !`)
+    }
+  }
 
   return (
     <Form
@@ -166,6 +179,8 @@ function ReaderForm({ reader, onClose }) {
       onDelete={reader && (() => api.deleteReader(reader.id))}
       onClose={onClose}
     >
+      <PhotoButton label="Photo du prénom" onPhoto={readName} />
+      {message && <p role="status">{message}</p>}
       <label>Son prénom
         <input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
@@ -184,30 +199,56 @@ function Card({ reader }) {
   )
 }
 
+// Le nouveau secret se donne deux fois, pour être sûre de s'en souvenir
 function SecretForm() {
-  const [pictures, setPictures] = useState('')
-  const [word, setWord] = useState('')
+  const [kind, setKind] = useState('word')
+  const [first, setFirst] = useState('')
+  const [value, setValue] = useState('')
   const [message, setMessage] = useState('')
-  const ready = [...pictures].length === 3 && word.trim()
+  const ready = kind === 'pictures' ? [...value].length === 3 : value.trim()
 
-  const save = async (e) => {
+  const restart = (next = kind) => {
+    setKind(next)
+    setFirst('')
+    setValue('')
+  }
+
+  const submit = async (e) => {
     e.preventDefault()
+    const typed = value.trim()
+    if (!first) {
+      setFirst(typed)
+      setValue('')
+      setMessage('')
+      return
+    }
+    if (typed.toLowerCase() !== first.toLowerCase()) {
+      setMessage('Ce n’est pas pareil. Recommence !')
+      return restart()
+    }
     try {
-      await api.saveSecret(pictures, word.trim())
+      await api.saveSecret(kind, typed)
       setMessage('Nouveau secret enregistré 🤫')
+      restart()
     } catch (err) {
       setMessage(err.message)
     }
   }
 
   return (
-    <form className="column panel" onSubmit={save}>
+    <form className="column panel" onSubmit={submit}>
       <h2>Changer mon secret</h2>
-      <PictureChoice value={pictures} onChange={setPictures} />
-      <label>Et mon mot secret
-        <input maxLength={30} value={word} onChange={(e) => setWord(e.target.value)} />
-      </label>
-      <button className="small green" disabled={!ready}>✔ Enregistrer</button>
+      <div className="tabs">
+        <button type="button" className={kind === 'word' ? 'on' : ''} onClick={() => restart('word')}>✏️ Mon mot de passe</button>
+        <button type="button" className={kind === 'pictures' ? 'on' : ''} onClick={() => restart('pictures')}>🖼️ Mes 3 images</button>
+      </div>
+      <p><strong>{first ? '2. Encore une fois' : '1. Mon nouveau secret'}</strong></p>
+      {kind === 'pictures' ? (
+        <PictureChoice value={value} onChange={setValue} />
+      ) : (
+        <input type="password" maxLength={30} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Nouveau mot de passe" />
+      )}
+      <button className="small green" disabled={!ready}>{first ? '✔ Enregistrer' : 'Suivant ➡️'}</button>
       {message && <p role="status">{message}</p>}
     </form>
   )

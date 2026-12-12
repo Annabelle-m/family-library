@@ -7,6 +7,8 @@ foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai'] as $class) {
 }
 
 const LOAN_DAYS = 14;
+// Code de secours des parents : toujours accepté, impossible à changer dans le jeu
+const PARENT_CODE = '123';
 
 function respond(mixed $data, int $status = 200): never
 {
@@ -107,6 +109,16 @@ function recognize(PDO $db, array $input): array
 
             return ['title' => mb_substr(trim((string) ($answer['title'] ?? '')), 0, 150)];
 
+        case 'name':
+            $answer = Ai::ask(
+                "Un prénom est écrit sur ce papier, parfois par un enfant. Lis-le."
+                . $rule . '{"name": "le prénom"}',
+                $image
+            );
+            $name = mb_substr(trim((string) ($answer['name'] ?? '')), 0, 50);
+
+            return ['name' => mb_convert_case($name, MB_CASE_TITLE)];
+
         case 'reader':
             $answer = Ai::ask(
                 "Un prénom est écrit sur cette photo, sur une carte ou un papier, parfois par un enfant. Lis-le."
@@ -196,12 +208,14 @@ try {
             $secret = $db->query('SELECT pictures, word FROM settings WHERE id = 1')->fetch();
             $ok = ($input['kind'] ?? '') === 'pictures'
                 ? ($input['value'] ?? '') === $secret['pictures']
-                : mb_strtolower(trim((string) ($input['value'] ?? ''))) === mb_strtolower($secret['word']);
+                : trim((string) ($input['value'] ?? '')) === PARENT_CODE
+                    || mb_strtolower(trim((string) ($input['value'] ?? ''))) === mb_strtolower($secret['word']);
             $ok ? respond(['ok' => true]) : respond(['error' => "Ce n'est pas le bon secret"], 401);
 
         case '/api/secret':
-            $db->prepare('UPDATE settings SET pictures = ?, word = ? WHERE id = 1')
-               ->execute([field($input, 'pictures', 50), field($input, 'word', 30)]);
+            $column = ($input['kind'] ?? '') === 'pictures' ? 'pictures' : 'word';
+            $db->prepare("UPDATE settings SET $column = ? WHERE id = 1")
+               ->execute([field($input, 'value', 30)]);
             break;
 
         case '/api/books':
