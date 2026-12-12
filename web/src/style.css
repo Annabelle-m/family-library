@@ -140,3 +140,7 @@ input { font: inherit; width: 100%; max-width: 360px; align-self: center; min-he
 main:has(.secret-form) { gap: 8px; padding-top: 80px; padding-bottom: 8px; }
 .secret-form { padding: 10px; gap: 8px; }
 .secret-form p { margin: 0; }
+
+/* couverture : un cadre en hauteur, comme un livre, pour qu'il soit plus grand */
+.viewfinder.book { width: min(48vh, 100%, calc(100vw - 396px)); }
+.viewfinder.book video { aspect-ratio: 3 / 4; object-fit: cover; min-height: 0; }

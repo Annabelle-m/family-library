@@ -78,7 +78,7 @@ function Webcam({ shape, onPhoto, onClose, onFail }) {
         <button type="button" className="big-button yellow clic" onClick={take}>
           <span className="emoji">📸</span>Clic !
         </button>
-        <div className="viewfinder">
+        <div className={`viewfinder ${shape}`}>
           <video ref={video} autoPlay muted playsInline />
           <Shape shape={shape} className="guide" />
         </div>
