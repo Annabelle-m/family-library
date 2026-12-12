@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import * as api from './api.js'
 import { spaced } from './barcode.jsx'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Popup, Reading, Title, longDate } from './ui.jsx'
 
 const person = (r) => (
   <>
@@ -63,7 +63,7 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
     return (
       <>
         <Back onClick={onBack} />
-        <p className="emoji" role="status">👀 Je regarde…</p>
+        <Reading />
       </>
     )
   }

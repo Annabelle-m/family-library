@@ -68,3 +68,16 @@ export function Popup({ emoji, title, text, onClose }) {
     </div>
   )
 }
+
+// Pendant que l'IA ou la BnF réfléchit
+export function Reading() {
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Je lis">
+      <div className="popup" role="status">
+        <span className="emoji thinking" aria-hidden="true">🤔</span>
+        <h2>Je lis…</h2>
+        <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+      </div>
+    </div>
+  )
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Face, Popup, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Popup, Title, longDate, Reading } from './ui.jsx'
 import { Barcode, newCode, onlyDigits, spaced } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
@@ -130,11 +130,13 @@ function Form({ title, onSave, onClose, ready, children }) {
 function BookForm({ book, onClose, onAdded }) {
   const [form, setForm] = useState(book ?? { title: '', emoji: '📘', photo: null })
   const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
   const set = (changes) => setForm((f) => ({ ...f, ...changes }))
 
   // la photo devient la couverture, et l'IA propose le titre
   const addPhoto = async (file) => {
-    setMessage('👀 Je lis le titre…')
+    setMessage('')
+    setBusy(true)
     try {
       const small = await shrink(file, 700)
       set({ photo: small })
@@ -146,12 +148,15 @@ function BookForm({ book, onClose, onAdded }) {
       setMessage((title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !') + back)
     } catch (e) {
       setMessage(`${e.message}. Écris le titre !`)
+    } finally {
+      setBusy(false)
     }
   }
 
   // le code-barres suffit à la BnF pour donner le titre
   const search = async (code) => {
-    setMessage('🔎 Je cherche le titre…')
+    setMessage('')
+    setBusy(true)
     try {
       const { title, photo } = await api.findIsbn(code)
       if (title) set({ title })
@@ -163,12 +168,15 @@ function BookForm({ book, onClose, onAdded }) {
       setMessage(form.photo
         ? `${e.message}. Vérifie le titre lu sur la couverture !`
         : `${e.message}. Prends la couverture en photo, je lirai le titre !`)
+    } finally {
+      setBusy(false)
     }
   }
 
   // photo du code-barres seul : la couverture ne change pas
   const readBarcode = async (file) => {
-    setMessage('👀 Je lis le code-barres…')
+    setMessage('')
+    setBusy(true)
     try {
       const { isbn, title } = await api.recognize('isbn', await shrink(file, 1400))
       // titre lu sur la photo, gardé si la BnF ne connaît pas le livre
@@ -178,6 +186,8 @@ function BookForm({ book, onClose, onAdded }) {
       await search(isbn)
     } catch (e) {
       setMessage(`${e.message}. Écris les chiffres !`)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -191,6 +201,7 @@ function BookForm({ book, onClose, onAdded }) {
       }}
       onClose={onClose}
     >
+      {busy && <Reading />}
       <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
       {message && <p role="status">{message}</p>}
       {form.photo && <Cover book={form} />}
@@ -213,10 +224,12 @@ function ReaderForm({ reader, onClose, onAdded }) {
   const [code, setCode] = useState(reader?.code ?? '')
   const [photo, setPhoto] = useState(reader?.photo ?? null)
   const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
   // photo de la carte ou d'un papier : l'IA lit, on peut corriger
   const readName = async (file) => {
-    setMessage('👀 Je lis le prénom…')
+    setMessage('')
+    setBusy(true)
     try {
       setPhoto(await shrink(file, 600))
       const { name: read, code: barcode } = await api.recognize('name', await shrink(file, 1400))
@@ -225,6 +238,8 @@ function ReaderForm({ reader, onClose, onAdded }) {
       setMessage(read ? 'Est-ce juste ?' : 'Je n’arrive pas à lire. Écris le prénom !')
     } catch (e) {
       setMessage(`${e.message}. Écris le prénom !`)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -238,6 +253,7 @@ function ReaderForm({ reader, onClose, onAdded }) {
       }}
       onClose={onClose}
     >
+      {busy && <Reading />}
       <PhotoButton shape="card" label="Photo de la carte" onPhoto={readName} />
       {message && <p role="status">{message}</p>}
       {photo && <Face reader={{ photo }} />}
