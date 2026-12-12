@@ -152,10 +152,10 @@ aux variables du service `api`.
 | Après un changement de `.env` | `docker compose up -d --force-recreate api web` |
 | Après un nouveau paquet JavaScript | `docker compose restart web` |
 | Voir les erreurs | `docker compose logs api web` |
-| Sauvegarder les données | `docker compose exec -T db mysqldump --no-tablespaces -ulibrary -plibrary library > sauvegarde.sql` |
+| Sauvegarder les données | `docker compose exec -T db mysqldump --no-tablespaces -ulibrary -plibrary library > ~/Desktop/sauvegarde.sql` |
 | **Tout effacer** | `docker compose down -v` |
 
-La sauvegarde contient les photos : la garder chez soi, hors du dépôt.
+La sauvegarde arrive sur le Bureau. Elle contient les photos : ne pas la mettre sur GitHub.
 
 | Problème | À vérifier |
 | --- | --- |
