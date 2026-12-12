@@ -24,31 +24,30 @@ Il faut Docker.
 docker compose up --build
 ```
 
-- Sur l'ordinateur : http://localhost:5173
-- Sur la tablette (même wifi) : http://ADRESSE-IP-DE-L-ORDINATEUR:5173
+- Sur l'ordinateur : https://localhost:5173
+- Sur la tablette (même wifi) : https://ADRESSE-IP-DE-L-ORDINATEUR:5173
 
-Pour repartir de zéro (efface les emprunts) : `docker compose down -v`
+Le certificat est fait maison : le navigateur affiche un avertissement, il faut choisir « continuer ». Le https permet d'utiliser la caméra pour scanner.
 
-Le jeu n'a pas de mot de passe : à utiliser seulement sur le wifi de la maison.
+Secret de départ : les images 🐱 ⭐ 🌈 (dans cet ordre) ou le mot `livre`. À changer dans « Mon bureau ».
 
-## Structure
+Après une mise à jour des tables : `docker compose down -v` (efface toutes les données).
 
-```
-api/    classes PHP et point d'entrée de l'API
-db/     tables et données fictives
-web/    application React
-```
+C'est un jeu : le secret ne protège que l'écran, à utiliser seulement sur le wifi de la maison.
+
+## Comment jouer
+
+- **Emprunter** : la carte, puis le livre (scan ou numéro).
+- **Rendre** : le livre.
+- **Mon bureau** : ajouter, modifier, supprimer les livres et les gens, imprimer les cartes.
 
 ## Roadmap
 
-- [x] Object-oriented architecture
-- [x] Library engine
-- [x] Base MySQL
-- [x] Prêter et rendre un livre
-- [ ] Ajouter ses propres livres
-- [ ] Ajouter des lecteurs
+- [x] Base MySQL, API PHP, écrans React
+- [x] Emprunter et rendre avec scan
+- [x] Espace libraire (livres, personnes, cartes)
+- [ ] Trouver le titre tout seul à partir du code-barres
 - [ ] Statistiques
-- [ ] Scan du code-barres
 - [ ] Progressive Web App (PWA)
 
 ## Author

@@ -1,18 +1,15 @@
 SET NAMES utf8mb4;
 
--- Données fictives (le dépôt est public)
-INSERT INTO readers (first_name, color, avatar) VALUES
-  ('Doudou Lapin', '#f28ab2', '🐰'),
-  ('Nounours',     '#c98a4b', '🐻'),
-  ('Maman',        '#8e6ad8', '🦊'),
-  ('Papi',         '#3fae7a', '🐢');
+-- Exemples fictifs, à remplacer depuis « Mon bureau »
+INSERT INTO readers (name, avatar, color) VALUES
+  ('Doudou',   '🐰', '#f28ab2'),
+  ('Nounours', '🐻', '#c98a4b'),
+  ('Maman',    '🦊', '#8e6ad8');
 
-INSERT INTO books (title, author, emoji, color) VALUES
-  ('Le chat pirate',     'Lila Brume',   '🐱', '#e8604c'),
-  ('La lune perdue',     'Tom Sillage',  '🌙', '#4a5fc1'),
-  ('Le petit dragon',    'Nina Roc',     '🐉', '#3a9d5d'),
-  ('Ma fusée rouge',     'Paul Vega',    '🚀', '#d9477a'),
-  ('La forêt magique',   'Zoé Fougère',  '🌳', '#2f8f83'),
-  ('Le gâteau géant',    'Hugo Miel',    '🎂', '#e39b2d'),
-  ('Les amis de la mer', 'Inès Corail',  '🐙', '#2b8fc4'),
-  ('Le robot gentil',    'Sam Boulon',   '🤖', '#6b7a90');
+INSERT INTO books (code, title, emoji, color) VALUES
+  ('101', 'Le chat pirate',   '🐱', '#e8604c'),
+  ('102', 'La lune perdue',   '🌙', '#4a5fc1'),
+  ('103', 'Le petit dragon',  '🐉', '#3a9d5d'),
+  ('104', 'Ma fusée rouge',   '🚀', '#d9477a'),
+  ('105', 'La forêt magique', '🌳', '#2f8f83'),
+  ('106', 'Le gâteau géant',  '🎂', '#e39b2d');

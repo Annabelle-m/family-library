@@ -13,5 +13,11 @@ async function request(path, body) {
 }
 
 export const getState = () => request('state')
-export const lend = (bookId, readerId) => request('loans', { bookId, readerId })
-export const giveBack = (bookId) => request('returns', { bookId })
+export const login = (kind, value) => request('login', { kind, value })
+export const saveSecret = (pictures, word) => request('secret', { pictures, word })
+export const saveBook = (book) => request('books', book)
+export const deleteBook = (id) => request('books/delete', { id })
+export const saveReader = (reader) => request('readers', reader)
+export const deleteReader = (id) => request('readers/delete', { id })
+export const lend = (code, readerId) => request('loans', { code, readerId })
+export const giveBack = (code) => request('returns', { code })

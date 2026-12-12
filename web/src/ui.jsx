@@ -1,0 +1,29 @@
+export const longDate = (iso) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+
+// Lit la consigne à voix haute : utile pour une lectrice débutante
+function say(text) {
+  if (!('speechSynthesis' in window)) return
+  speechSynthesis.cancel()
+  const voice = new SpeechSynthesisUtterance(text)
+  voice.lang = 'fr-FR'
+  voice.rate = 0.85
+  speechSynthesis.speak(voice)
+}
+
+export function Title({ children }) {
+  return (
+    <h1>
+      {children}
+      <button className="speak" onClick={() => say(children)} aria-label="Écouter">🔊</button>
+    </h1>
+  )
+}
+
+export function Cover({ book }) {
+  return (
+    <span className="cover" style={{ '--color': book.color }}>
+      {book.photo ? <img src={book.photo} alt="" /> : book.emoji}
+    </span>
+  )
+}
