@@ -155,7 +155,10 @@ function BookForm({ book, onClose, onAdded }) {
       set({ title })
       setMessage('Est-ce le bon titre ?')
     } catch (e) {
-      setMessage(`${e.message}. Écris le titre !`)
+      // la BnF ne sait pas : l'IA prend le relais avec la photo de la couverture
+      setMessage(form.photo
+        ? `${e.message}. Vérifie le titre lu sur la couverture !`
+        : `${e.message}. Prends la couverture en photo, je lirai le titre !`)
     }
   }
 
@@ -163,7 +166,9 @@ function BookForm({ book, onClose, onAdded }) {
   const readBarcode = async (file) => {
     setMessage('👀 Je lis le code-barres…')
     try {
-      const { isbn } = await api.recognize('isbn', await shrink(file, 1400))
+      const { isbn, title } = await api.recognize('isbn', await shrink(file, 1400))
+      // titre lu sur la photo, gardé si la BnF ne connaît pas le livre
+      if (title && !form.title.trim()) set({ title })
       if (!isbn) return setMessage('Je n’arrive pas à lire. Écris les chiffres !')
       set({ isbn })
       await search(isbn)
