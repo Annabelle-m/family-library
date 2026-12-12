@@ -25,6 +25,10 @@ class Database
             $db->exec('ALTER TABLE readers ADD photo MEDIUMTEXT NULL');
         }
 
+        if (!$db->query("SHOW COLUMNS FROM books LIKE 'isbn'")->fetch()) {
+            $db->exec('ALTER TABLE books ADD isbn VARCHAR(20) NULL');
+        }
+
         return $db;
     }
 }

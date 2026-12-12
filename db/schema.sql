@@ -5,7 +5,8 @@ CREATE TABLE books (
   title VARCHAR(150) NOT NULL,
   emoji VARCHAR(16)  NOT NULL,
   color CHAR(7)      NOT NULL,
-  photo MEDIUMTEXT   NULL               -- photo de la couverture
+  photo MEDIUMTEXT   NULL,              -- photo de la couverture
+  isbn  VARCHAR(20)  NULL               -- numéro du code-barres du livre
 ) DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE readers (

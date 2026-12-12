@@ -85,13 +85,13 @@ function Identify({ kind, list, render, question, onFound, onBack }) {
     <>
       <Back onClick={back} />
       <PhotoButton shape={kind === 'reader' ? 'card' : 'book'} label="Prendre une photo" onPhoto={look} />
-      {kind === 'reader' && !typing && (
+      {!typing && (
         <button className="small" onClick={() => setTyping(true)}>⌨️ Écrire le code-barres</button>
       )}
       {typing && (
         <Keypad
           onDone={(code) => {
-            const found = list.find((item) => item.code === code)
+            const found = list.find((item) => (kind === 'reader' ? item.code : item.isbn) === code)
             setGuess(found ?? null)
             setMessage(found ? '' : 'Je ne connais pas ce code. Recommence !')
           }}

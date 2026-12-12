@@ -27,6 +27,8 @@ function Shape({ shape, className }) {
           <path d="M47 39h35M47 49h26" />
           <path d="M48 58v9M52 58v9M58 58v9M61 58v9M67 58v9M73 58v9M76 58v9M81 58v9" />
         </>
+      ) : shape === 'barcode' ? (
+        <path d="M14 30v40M22 30v40M27 30v40M36 30v40M44 30v40M49 30v40M58 30v40M64 30v40M73 30v40M78 30v40M86 30v40" />
       ) : (
         <>
           <rect x="21" y="7" width="58" height="86" rx="4" />
@@ -70,7 +72,7 @@ function Webcam({ shape, onPhoto, onClose, onFail }) {
 
   return (
     <div className="webcam">
-      <p>{shape === 'card' ? 'Mets la carte ici' : 'Mets le livre ici'}</p>
+      <p>{{ card: 'Mets la carte ici', barcode: 'Mets le code-barres ici' }[shape] ?? 'Mets le livre ici'}</p>
       {/* un bouton de chaque côté : sous les pouces quand on tient la tablette */}
       <div className="shoot">
         <button type="button" className="big-button yellow clic" onClick={take}>

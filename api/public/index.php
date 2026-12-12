@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai'] as $class) {
+foreach (['Book', 'Reader', 'Loan', 'Library', 'Database', 'Ai', 'Bnf'] as $class) {
     require __DIR__ . "/../src/$class.php";
 }
 
@@ -71,12 +71,13 @@ function saveBook(PDO $db, array $input): void
         respond(['error' => 'Photo trop grande'], 422);
     }
 
-    $values = [field($input, 'title', 150), field($input, 'emoji', 16), color($input), $photo];
+    $isbn = digits($input['isbn'] ?? '') ?: null;
+    $values = [field($input, 'title', 150), field($input, 'emoji', 16), color($input), $photo, $isbn];
     if ($id > 0) {
-        $db->prepare('UPDATE books SET title = ?, emoji = ?, color = ?, photo = ? WHERE id = ?')
+        $db->prepare('UPDATE books SET title = ?, emoji = ?, color = ?, photo = ?, isbn = ? WHERE id = ?')
            ->execute([...$values, $id]);
     } else {
-        $db->prepare('INSERT INTO books (title, emoji, color, photo) VALUES (?, ?, ?, ?)')->execute($values);
+        $db->prepare('INSERT INTO books (title, emoji, color, photo, isbn) VALUES (?, ?, ?, ?, ?)')->execute($values);
     }
 }
 
@@ -105,9 +106,28 @@ function recognize(PDO $db, array $input): array
 
     switch ($input['kind'] ?? '') {
         case 'cover':
-            $answer = Ai::ask("Voici la couverture d'un livre. Lis son titre." . $rule . '{"title": "le titre"}', $image);
+        case 'isbn':
+            $answer = Ai::ask(
+                "Voici un livre. Lis son titre, et les chiffres écrits sous son code-barres s'il y en a."
+                . $rule . '{"title": "le titre ou vide", "isbn": "les chiffres ou vide"}',
+                $image
+            );
+            $title = mb_substr(trim((string) ($answer['title'] ?? '')), 0, 150);
+            $isbn = digits($answer['isbn'] ?? '');
+            // un chiffre mal lu rend le numéro faux : on le vérifie avant de s'en servir
+            if (!isEan($isbn)) {
+                $isbn = '';
+            }
+            // le titre du catalogue de la BnF est plus sûr que celui lu sur la photo
+            if ($isbn !== '') {
+                try {
+                    $title = Bnf::title($isbn) ?? $title;
+                } catch (RuntimeException $e) {
+                    error_log($e->getMessage());
+                }
+            }
 
-            return ['title' => mb_substr(trim((string) ($answer['title'] ?? '')), 0, 150)];
+            return ['title' => $title, 'isbn' => $isbn];
 
         case 'name':
         case 'reader':
@@ -140,9 +160,22 @@ function recognize(PDO $db, array $input): array
             $answer = Ai::ask(
                 'Voici la photo d\'un livre. Trouve-le dans cette liste : '
                 . json_encode($books, JSON_UNESCAPED_UNICODE)
-                . $rule . '{"id": numéro du livre, ou null s\'il n\'est pas dans la liste}',
+                . ". Lis aussi les chiffres écrits sous son code-barres s'il y en a."
+                . $rule . '{"id": numéro du livre, ou null s\'il n\'est pas dans la liste, "isbn": "les chiffres ou vide"}',
                 $image
             );
+            // le code-barres désigne le livre sans hésiter : on prend un exemplaire disponible
+            $isbn = digits($answer['isbn'] ?? '');
+            if (isEan($isbn)) {
+                $query = $db->prepare(
+                    'SELECT id FROM books WHERE isbn = ? AND id NOT IN
+                     (SELECT book_id FROM loans WHERE returned_at IS NULL) LIMIT 1'
+                );
+                $query->execute([$isbn]);
+                if ($found = $query->fetchColumn()) {
+                    return ['id' => (int) $found];
+                }
+            }
             $id = (int) ($answer['id'] ?? 0);
 
             return ['id' => in_array($id, array_map('intval', array_column($books, 'id')), true) ? $id : null];
@@ -156,6 +189,20 @@ function recognize(PDO $db, array $input): array
 function digits(mixed $value): string
 {
     return substr(preg_replace('/\D/', '', (string) $value), 0, 20);
+}
+
+/** Vérifie la clé de contrôle d'un code-barres à 13 chiffres. */
+function isEan(string $code): bool
+{
+    if (strlen($code) !== 13) {
+        return false;
+    }
+    $sum = 0;
+    for ($i = 0; $i < 13; $i++) {
+        $sum += (int) $code[$i] * ($i % 2 ? 3 : 1);
+    }
+
+    return $sum % 10 === 0;
 }
 
 function readerByCode(PDO $db, string $code): ?int
@@ -216,7 +263,7 @@ try {
         respond([
             'readers' => $db->query('SELECT id, name, avatar, color, code, photo FROM readers ORDER BY id')->fetchAll(),
             'books' => $db->query(
-                'SELECT b.id, b.title, b.emoji, b.color, b.photo,
+                'SELECT b.id, b.title, b.emoji, b.color, b.photo, b.isbn,
                         l.reader_id AS readerId, l.due_at AS dueAt
                  FROM books b
                  LEFT JOIN loans l ON l.book_id = b.id AND l.returned_at IS NULL
@@ -261,6 +308,17 @@ try {
         case '/api/readers/delete':
             remove($db, 'readers', 'reader_id', $id);
             break;
+
+        case '/api/isbn':
+            try {
+                $title = Bnf::title(digits($input['code'] ?? ''));
+            } catch (RuntimeException $e) {
+                error_log($e->getMessage());
+                respond(['error' => 'La BnF ne répond pas'], 502);
+            }
+            $title === null
+                ? respond(['error' => 'Je ne trouve pas ce livre'], 404)
+                : respond(['title' => $title]);
 
         case '/api/recognize':
             try {

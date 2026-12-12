@@ -138,11 +138,37 @@ function BookForm({ book, onClose, onAdded }) {
     try {
       const small = await shrink(file, 500)
       set({ photo: small })
-      const { title } = await api.recognize('cover', await shrink(file, 1024))
+      const { title, isbn } = await api.recognize('cover', await shrink(file, 1024))
       if (title) set({ title })
+      if (isbn) set({ isbn })
       setMessage(title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !')
     } catch (e) {
       setMessage(`${e.message}. Écris le titre !`)
+    }
+  }
+
+  // le code-barres suffit à la BnF pour donner le titre
+  const search = async (code) => {
+    setMessage('🔎 Je cherche le titre…')
+    try {
+      const { title } = await api.findIsbn(code)
+      set({ title })
+      setMessage('Est-ce le bon titre ?')
+    } catch (e) {
+      setMessage(`${e.message}. Écris le titre !`)
+    }
+  }
+
+  // photo du code-barres seul : la couverture ne change pas
+  const readBarcode = async (file) => {
+    setMessage('👀 Je lis le code-barres…')
+    try {
+      const { isbn } = await api.recognize('isbn', await shrink(file, 1400))
+      if (!isbn) return setMessage('Je n’arrive pas à lire. Écris les chiffres !')
+      set({ isbn })
+      await search(isbn)
+    } catch (e) {
+      setMessage(`${e.message}. Écris les chiffres !`)
     }
   }
 
@@ -159,6 +185,11 @@ function BookForm({ book, onClose, onAdded }) {
       <PhotoButton shape="book" label="Photo de la couverture" onPhoto={addPhoto} />
       {message && <p role="status">{message}</p>}
       {form.photo && <Cover book={form} />}
+      <PhotoButton shape="barcode" label="Photo du code-barres" onPhoto={readBarcode} />
+      <label>Le code-barres du livre
+        <input inputMode="numeric" maxLength={13} value={form.isbn ?? ''} onChange={(e) => set({ isbn: e.target.value.replace(/\D/g, '') })} />
+      </label>
+      <button type="button" className="small" disabled={(form.isbn ?? '').length < 10} onClick={() => search(form.isbn)}>🔎 Chercher le titre</button>
       <label>Le titre
         <input maxLength={150} value={form.title} onChange={(e) => set({ title: e.target.value })} />
       </label>
