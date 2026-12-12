@@ -114,10 +114,8 @@ function Form({ title, onSave, onClose, ready, children }) {
       <h2>{title}</h2>
       {children}
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="row">
-        <button className="small green" disabled={!ready}>✔ Enregistrer</button>
-        <button type="button" className="small" onClick={onClose}>Annuler</button>
-      </div>
+      <button className="small green" disabled={!ready}>✔ Enregistrer</button>
+      <button type="button" className="small" onClick={onClose}>⬅️ Retour</button>
     </form>
   )
 }
