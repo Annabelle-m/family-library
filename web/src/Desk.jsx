@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
 import { Back, Cover, Face, Title, longDate } from './ui.jsx'
@@ -317,6 +318,14 @@ export function Desk({ data, refresh }) {
   const list = tab === 'books' ? data.books : tab === 'readers' ? data.readers : []
   const seen = list.find((item) => item.id === viewing)
 
+  const [only, setOnly] = useState(null) // la seule carte à imprimer
+
+  // l'écran doit être à jour avant d'ouvrir la fenêtre d'impression
+  const print = (id) => {
+    flushSync(() => setOnly(id))
+    window.print()
+  }
+
   const close = () => {
     setEditing(null)
     refresh()
@@ -396,8 +405,15 @@ export function Desk({ data, refresh }) {
 
       {tab === 'cards' && (
         <>
-          <button className="small no-print" onClick={() => window.print()}>🖨️ Imprimer les cartes</button>
-          <div className="grid cards">{data.readers.map((r) => <Card key={r.id} reader={r} />)}</div>
+          <button className="small no-print" onClick={() => print(null)}>🖨️ Imprimer toutes les cartes</button>
+          <div className="grid cards">
+            {data.readers.map((r) => (
+              <div key={r.id} className={only && only !== r.id ? 'column no-print' : 'column'}>
+                <Card reader={r} />
+                <button className="small no-print" onClick={() => print(r.id)} aria-label={`Imprimer la carte de ${r.name}`}>🖨️ Imprimer</button>
+              </div>
+            ))}
+          </div>
         </>
       )}
 
