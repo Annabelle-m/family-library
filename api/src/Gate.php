@@ -14,7 +14,8 @@ class Gate
     /** À la maison sans mot de passe, la porte reste ouverte. En ligne, jamais. */
     public static function isNeeded(): bool
     {
-        return self::password() !== '' || getenv('VERCEL') !== false;
+        // TIDB_HOST : la base en ligne est branchée, on ferme même si VERCEL n'est pas transmis
+        return self::password() !== '' || getenv('VERCEL') !== false || getenv('TIDB_HOST') !== false;
     }
 
     public static function isOpen(): bool
