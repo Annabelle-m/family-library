@@ -172,8 +172,8 @@ main:has(.webcam) .take { width: 100%; }
 /* les images du secret : toujours 3 lignes de 4 */
 .pictures.secret { max-width: 344px; }
 @media (min-width: 760px) {
-  .secret-form { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-content: start; column-gap: 32px; width: min(700px, 100%); }
+  .secret-form { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-content: start; column-gap: 32px; width: min(760px, 100%); }
   .secret-form > * { grid-column: 1; }
-  .secret-form > .pictures { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .secret-form > .pictures { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 344px; }
 }
 .grid.choices { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 200px)); justify-content: center; }
