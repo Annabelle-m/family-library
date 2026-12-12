@@ -179,3 +179,6 @@ main:has(.book-form) { gap: 10px; padding-top: 84px; padding-bottom: 10px; }
 .password-field { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 440px; }
 .password-field input { flex: 1; min-width: 0; }
 .password-field button { width: 68px; min-height: 60px; flex: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #e3d2b4; font-size: 30px; }
+
+/* Champ lu par le trousseau, invisible à l'écran */
+input.keychain-name { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
