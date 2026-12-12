@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Title, longDate } from './ui.jsx'
 
 const person = (r) => (
   <>
-    <span className="emoji">{r.avatar}</span>
+    <Face reader={r} />
     <strong>{r.name}</strong>
   </>
 )

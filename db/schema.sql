@@ -13,7 +13,8 @@ CREATE TABLE readers (
   name   VARCHAR(50) NOT NULL,
   avatar VARCHAR(16) NOT NULL,
   color  CHAR(7)     NOT NULL,
-  code   VARCHAR(20) NULL UNIQUE          -- numéro du code-barres de la carte
+  code   VARCHAR(20) NULL UNIQUE,         -- numéro du code-barres de la carte
+  photo  MEDIUMTEXT  NULL                 -- photo prise en ajoutant la personne
 ) DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE loans (

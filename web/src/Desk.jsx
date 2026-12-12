@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
-import { Back, Cover, Title, longDate } from './ui.jsx'
+import { Back, Cover, Face, Title, longDate } from './ui.jsx'
 import { Barcode, newCode } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
@@ -169,12 +169,14 @@ function ReaderForm({ reader, onClose }) {
   const [name, setName] = useState(reader?.name ?? '')
   const [avatar, setAvatar] = useState(reader?.avatar ?? AVATARS[0])
   const [code, setCode] = useState(reader?.code ?? '')
+  const [photo, setPhoto] = useState(reader?.photo ?? null)
   const [message, setMessage] = useState('')
 
   // photo de la carte ou d'un papier : l'IA lit, on peut corriger
   const readName = async (file) => {
     setMessage('👀 Je lis le prénom…')
     try {
+      setPhoto(await shrink(file, 600))
       const { name: read, code: barcode } = await api.recognize('name', await shrink(file, 1400))
       if (read) setName(read)
       if (barcode) setCode(barcode)
@@ -188,18 +190,19 @@ function ReaderForm({ reader, onClose }) {
     <Form
       title={reader ? 'Modifier' : 'Nouvelle personne'}
       ready={name.trim()}
-      onSave={() => api.saveReader({ id: reader?.id, name, code: code || newCode(), avatar, color: pick(AVATARS, avatar) })}
+      onSave={() => api.saveReader({ id: reader?.id, name, photo, code: code || newCode(), avatar, color: pick(AVATARS, avatar) })}
       onClose={onClose}
     >
       <PhotoButton shape="card" label="Photo de la carte" onPhoto={readName} />
       {message && <p role="status">{message}</p>}
+      {photo && <Face reader={{ photo }} />}
       <label>Son prénom
         <input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label>Le code-barres de sa carte
         <input inputMode="numeric" maxLength={20} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
       </label>
-      <Choices list={AVATARS} value={avatar} onChange={setAvatar} />
+      {!photo && <Choices list={AVATARS} value={avatar} onChange={setAvatar} />}
     </Form>
   )
 }
@@ -208,7 +211,7 @@ function ReaderForm({ reader, onClose }) {
 function Card({ reader }) {
   return (
     <div className="member-card" style={{ '--color': reader.color }}>
-      <span className="emoji">{reader.avatar}</span>
+      <Face reader={reader} />
       <strong>{reader.name}</strong>
       {reader.code && <Barcode code={reader.code} />}
     </div>
@@ -364,7 +367,7 @@ export function Desk({ data, refresh }) {
           <button className="item add" onClick={() => setEditing({})}><span className="emoji">➕</span>Ajouter</button>
           {data.readers.map((r) => (
             <button key={r.id} className="item" onClick={() => setViewing(r.id)}>
-              <span className="emoji">{r.avatar}</span>
+              <Face reader={r} />
               <strong>{r.name}</strong>
               {r.code && <Barcode code={r.code} />}
             </button>

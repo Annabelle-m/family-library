@@ -32,3 +32,10 @@ export function Cover({ book }) {
 export function Back({ onClick }) {
   return <button type="button" className="home back" onClick={onClick}>⬅️ Retour</button>
 }
+
+// La photo prise en ajoutant la personne, sinon son animal
+export function Face({ reader }) {
+  return reader.photo
+    ? <img className="face" src={reader.photo} alt="" />
+    : <span className="emoji">{reader.avatar}</span>
+}

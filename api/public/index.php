@@ -178,12 +178,17 @@ function saveReader(PDO $db, array $input): void
         }
     }
 
-    $values = [field($input, 'name', 50), field($input, 'avatar', 16), color($input), $code];
+    $photo = $input['photo'] ?? null;
+    if ($photo !== null && !isPhoto($photo)) {
+        respond(['error' => 'Photo trop grande'], 422);
+    }
+
+    $values = [field($input, 'name', 50), field($input, 'avatar', 16), color($input), $code, $photo];
     if ($id > 0) {
-        $db->prepare('UPDATE readers SET name = ?, avatar = ?, color = ?, code = ? WHERE id = ?')
+        $db->prepare('UPDATE readers SET name = ?, avatar = ?, color = ?, code = ?, photo = ? WHERE id = ?')
            ->execute([...$values, $id]);
     } else {
-        $db->prepare('INSERT INTO readers (name, avatar, color, code) VALUES (?, ?, ?, ?)')->execute($values);
+        $db->prepare('INSERT INTO readers (name, avatar, color, code, photo) VALUES (?, ?, ?, ?, ?)')->execute($values);
     }
 }
 
@@ -209,7 +214,7 @@ try {
 
     if ($method === 'GET' && $path === '/api/state') {
         respond([
-            'readers' => $db->query('SELECT id, name, avatar, color, code FROM readers ORDER BY id')->fetchAll(),
+            'readers' => $db->query('SELECT id, name, avatar, color, code, photo FROM readers ORDER BY id')->fetchAll(),
             'books' => $db->query(
                 'SELECT b.id, b.title, b.emoji, b.color, b.photo,
                         l.reader_id AS readerId, l.due_at AS dueAt

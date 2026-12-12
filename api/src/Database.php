@@ -17,9 +17,12 @@ class Database
             ]
         );
 
-        // ajoute la colonne aux bases créées avant les cartes à code-barres, sans rien effacer
+        // ajoute les colonnes récentes aux bases déjà créées, sans rien effacer
         if (!$db->query("SHOW COLUMNS FROM readers LIKE 'code'")->fetch()) {
             $db->exec('ALTER TABLE readers ADD code VARCHAR(20) NULL UNIQUE');
+        }
+        if (!$db->query("SHOW COLUMNS FROM readers LIKE 'photo'")->fetch()) {
+            $db->exec('ALTER TABLE readers ADD photo MEDIUMTEXT NULL');
         }
 
         return $db;
