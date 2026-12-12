@@ -142,14 +142,14 @@ function recognize(PDO $db, array $input): array
         case 'cover':
         case 'isbn':
             $answer = Ai::ask(
-                "Voici un livre. Lis son titre, et les chiffres écrits sous son code-barres s'il y en a."
+                "Voici un livre. Lis son titre, et les chiffres écrits à côté du mot ISBN ou sous son code-barres s'il y en a."
                 . $rule . '{"title": "le titre ou vide", "isbn": "les chiffres ou vide"}',
                 $image
             );
             $title = mb_substr(trim((string) ($answer['title'] ?? '')), 0, 150);
             $isbn = digits($answer['isbn'] ?? '');
-            // un chiffre mal lu rend le numéro faux : on le vérifie avant de s'en servir
-            if (!isEan($isbn)) {
+            // tout ce qui n'a pas la forme d'un numéro de livre est ignoré
+            if (!isBookCode($isbn)) {
                 $isbn = '';
             }
             // le titre du catalogue de la BnF est plus sûr que celui lu sur la photo
@@ -199,13 +199,13 @@ function recognize(PDO $db, array $input): array
             $answer = Ai::ask(
                 'Voici la photo d\'un livre. Trouve-le dans cette liste : '
                 . json_encode($books, JSON_UNESCAPED_UNICODE)
-                . ". Lis aussi les chiffres écrits sous son code-barres s'il y en a."
+                . ". Lis aussi les chiffres écrits à côté du mot ISBN ou sous son code-barres s'il y en a."
                 . $rule . '{"id": numéro du livre, ou null s\'il n\'est pas dans la liste, "isbn": "les chiffres ou vide"}',
                 $image
             );
             // le code-barres désigne le livre sans hésiter : on prend un exemplaire disponible
             $isbn = digits($answer['isbn'] ?? '');
-            if (isEan($isbn)) {
+            if (isBookCode($isbn)) {
                 $query = $db->prepare(
                     'SELECT id FROM books WHERE isbn = ? AND id NOT IN
                      (SELECT book_id FROM loans WHERE returned_at IS NULL) LIMIT 1'
@@ -230,18 +230,10 @@ function digits(mixed $value): string
     return substr(preg_replace('/\D/', '', (string) $value), 0, 20);
 }
 
-/** Vérifie la clé de contrôle d'un code-barres à 13 chiffres. */
-function isEan(string $code): bool
+/** Un numéro de livre : 13 chiffres commençant par 978 ou 979, gardé tel qu'il est imprimé. */
+function isBookCode(string $code): bool
 {
-    if (strlen($code) !== 13) {
-        return false;
-    }
-    $sum = 0;
-    for ($i = 0; $i < 13; $i++) {
-        $sum += (int) $code[$i] * ($i % 2 ? 3 : 1);
-    }
-
-    return $sum % 10 === 0;
+    return preg_match('/^97[89]\d{10}$/', $code) === 1;
 }
 
 function readerByCode(PDO $db, string $code): ?int
