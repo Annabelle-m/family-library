@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
 import { Back, Cover, Face, Popup, Title, longDate, Reading } from './ui.jsx'
+import { scanBook } from './scan.js'
 import { Barcode, newCode, onlyDigits, spaced } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠', '🦋', '🍦', '⚽']
@@ -140,9 +141,13 @@ function BookForm({ book, onClose, onAdded }) {
     try {
       const small = await shrink(file, 700)
       set({ photo: small })
-      const { title, isbn } = await api.recognize('cover', await shrink(file, 1024))
+      // si le code-barres est visible sur la photo, ses barres sont plus sûres que l'IA
+      const scanned = await scanBook(file)
+      const read = await api.recognize('cover', await shrink(file, 1024))
+      const { title } = read
+      const isbn = scanned || read.isbn
       if (title) set({ title })
-      if (isbn && !form.isbn) set({ isbn })
+      if (scanned || (isbn && !form.isbn)) set({ isbn })
       // le code-barres est au dos : on le demande s'il manque encore
       const back = isbn || form.isbn ? '' : ' Retourne le livre et prends le code-barres en photo !'
       setMessage((title ? 'Est-ce le bon titre ?' : 'Je n’arrive pas à lire. Écris le titre !') + back)
@@ -178,6 +183,13 @@ function BookForm({ book, onClose, onAdded }) {
     setMessage('')
     setBusy(true)
     try {
+      // d'abord les barres, lues par la tablette ; sinon l'IA lit les chiffres
+      const scanned = await scanBook(file)
+      if (scanned) {
+        set({ isbn: scanned })
+        await search(scanned)
+        return
+      }
       const { isbn, title } = await api.recognize('isbn', await shrink(file, 1400))
       // titre lu sur la photo, gardé si la BnF ne connaît pas le livre
       if (title && !form.title.trim()) set({ title })
