@@ -2,6 +2,7 @@ import { useState } from 'react'
 import * as api from './api.js'
 import { PhotoButton, shrink } from './Photo.jsx'
 import { Cover, Title, longDate } from './ui.jsx'
+import { Barcode, newCode } from './barcode.jsx'
 
 const PICTURES = ['🐱', '🐶', '🦄', '⭐', '🌈', '🍓', '🚀', '🌸', '🐠']
 const BOOK_EMOJIS = ['📘', '🐱', '🐉', '🌙', '🚀', '🌳', '🎂', '🦄', '🐠', '👑', '🦖', '⚽']
@@ -79,6 +80,18 @@ function Choices({ list, value, onChange }) {
   )
 }
 
+function Confirm({ onYes, onNo }) {
+  return (
+    <div className="column" role="alertdialog" aria-label="Tu veux supprimer ?">
+      <strong>Tu veux supprimer ?</strong>
+      <div className="row">
+        <button type="button" className="small green" onClick={onYes}>✔ Oui</button>
+        <button type="button" className="small red" onClick={onNo}>✖ Non</button>
+      </div>
+    </div>
+  )
+}
+
 // Ajouter ou modifier, puis supprimer avec une confirmation
 function Form({ title, onSave, onDelete, onClose, ready, children }) {
   const [asking, setAsking] = useState(false)
@@ -100,11 +113,7 @@ function Form({ title, onSave, onDelete, onClose, ready, children }) {
       {children}
       {error && <p className="error" role="alert">{error}</p>}
       {asking ? (
-        <div className="row">
-          <strong>Tu es sûre ?</strong>
-          <button type="button" className="small red" onClick={() => run(onDelete)}>Oui, supprimer</button>
-          <button type="button" className="small" onClick={() => setAsking(false)}>Non</button>
-        </div>
+        <Confirm onYes={() => run(onDelete)} onNo={() => setAsking(false)} />
       ) : (
         <div className="row">
           <button className="small green" disabled={!ready}>✔ Enregistrer</button>
@@ -177,8 +186,7 @@ function ReaderForm({ reader, onClose }) {
     <Form
       title={reader ? 'Modifier' : 'Nouvelle personne'}
       ready={name.trim()}
-      onSave={() => api.saveReader({ id: reader?.id, name, code, avatar, color: pick(AVATARS, avatar) })}
-      onDelete={reader && (() => api.deleteReader(reader.id))}
+      onSave={() => api.saveReader({ id: reader?.id, name, code: code || newCode(), avatar, color: pick(AVATARS, avatar) })}
       onClose={onClose}
     >
       <PhotoButton shape="card" label="Photo de la carte" onPhoto={readName} />
@@ -200,7 +208,42 @@ function Card({ reader }) {
     <div className="member-card" style={{ '--color': reader.color }}>
       <span className="emoji">{reader.avatar}</span>
       <strong>{reader.name}</strong>
-      {reader.code && <span>{reader.code}</span>}
+      {reader.code && <Barcode code={reader.code} />}
+    </div>
+  )
+}
+
+// La fiche d'une personne : sa carte et ses informations, rien d'autre
+function ReaderView({ reader, books, onEdit, onClose }) {
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState('')
+
+  const remove = async () => {
+    try {
+      await api.deleteReader(reader.id)
+      onClose()
+    } catch (e) {
+      setError(e.message)
+      setAsking(false)
+    }
+  }
+
+  return (
+    <div className="column panel">
+      <Card reader={reader} />
+      {!reader.code && <p>Pas encore de code-barres : touche le crayon.</p>}
+      {books.length === 0 && <p>📚 Aucun livre emprunté</p>}
+      {books.map((b) => <p key={b.id}>📖 {b.title}, jusqu’au {longDate(b.dueAt)}</p>)}
+      {error && <p className="error" role="alert">{error}</p>}
+      {asking ? (
+        <Confirm onYes={remove} onNo={() => setAsking(false)} />
+      ) : (
+        <div className="row">
+          <button className="round" onClick={onEdit} aria-label="Modifier">✏️</button>
+          <button className="round" onClick={() => setAsking(true)} aria-label="Supprimer">🗑️</button>
+          <button className="small" onClick={onClose}>⬅️ Retour</button>
+        </div>
+      )}
     </div>
   )
 }
@@ -264,6 +307,9 @@ export function Desk({ data, refresh }) {
   const [tab, setTab] = useState('books')
   const [editing, setEditing] = useState(null) // { item } pendant une saisie
 
+  const [viewing, setViewing] = useState(null) // la personne regardée
+  const seen = tab === 'readers' && data.readers.find((r) => r.id === viewing)
+
   const close = () => {
     setEditing(null)
     refresh()
@@ -273,6 +319,18 @@ export function Desk({ data, refresh }) {
     return tab === 'books'
       ? <BookForm book={editing.item} onClose={close} />
       : <ReaderForm reader={editing.item} onClose={close} />
+  }
+
+  if (seen) {
+    return (
+      <ReaderView
+        key={seen.id}
+        reader={seen}
+        books={data.books.filter((b) => b.readerId === seen.id)}
+        onEdit={() => setEditing({ item: seen })}
+        onClose={() => { setViewing(null); refresh() }}
+      />
+    )
   }
 
   return (
@@ -303,9 +361,10 @@ export function Desk({ data, refresh }) {
         <div className="grid">
           <button className="item add" onClick={() => setEditing({})}><span className="emoji">➕</span>Ajouter</button>
           {data.readers.map((r) => (
-            <button key={r.id} className="item" onClick={() => setEditing({ item: r })}>
+            <button key={r.id} className="item" onClick={() => setViewing(r.id)}>
               <span className="emoji">{r.avatar}</span>
               <strong>{r.name}</strong>
+              {r.code && <Barcode code={r.code} />}
             </button>
           ))}
         </div>
